@@ -10,6 +10,7 @@ Neo-São Paulo, 2087. Você é um runner contratado para invadir a rede da megac
 - Artes refeitas pela Miku: arte-chave, 12 retratos, 8 fundos de local e 6 CGs (em `client/src/assets/rpg/` no Space; binários ainda não neste repo)
 - UI refeita pela Miku com a skill anti-slop-design: sistema visual cyberpunk japonês editorial, HUD com Integridade/Rastro·ICE/Humanidade, falas da Miku no implante como holograma, tela cheia mobile-first
 - Tela de batalha pixel: todo confronto abre com splash glitch "CONFRONTO" e cai numa arena com bonequinhos low pixel — runner por arquétipo, Miku holográfica ao lado comentando, sprites distintos pros 7 inimigos da campanha (Pedágio, Vigia de Vidro, Lacre, Porta-Voz, Cão de Rastro, Mandíbula, O Que Espera), animações de ataque/dano/dissolução em pixels, respeitando "reduzir movimento e flashes"
+- Validação de código + polimento (2026-12-18): fontes Rajdhani/Share Tech Mono embutidas localmente (jogo offline literal, zero requisição externa), log de combate mostrando o dano assistido da Aiko/Reika, e bônus de crítico da Sora restrito ao teste do favor dela
 - Saves em localStorage (autosave + 3 slots, export/import JSON)
 
 ## Histórico

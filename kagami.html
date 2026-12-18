@@ -1887,14 +1887,14 @@ function rolled() {
   return cols(heading("Teste · "+({side:"Selo de trânsito",talk:"Trégua",logs:"Limpeza"})[type],
     pick===20?"Sucesso crítico":pick===1?"Falha crítica":ok?"Sucesso":"Complicação")+
     `<div class="box stack">${tag("D20 · "+dice.join(" / "))}<h3>${pick} + ${bonus} = ${total} · dificuldade ${dc}</h3>
-    <p>${outcome}</p>${pick===20?"<p class='mint'>Sora omite seu nome no recibo. +1 de Rua e +200¢.</p>":pick===1?"<p class='pink'>Reika recebe uma amostra da sua voz. +12 de rastro.</p>":""}</div>`,
+    <p>${outcome}</p>${pick===20&&type==="side"?"<p class='mint'>Sora omite seu nome no recibo. +1 de Rua e +200¢.</p>":pick===1?"<p class='pink'>Reika recebe uma amostra da sua voz. +12 de rastro.</p>":""}</div>`,
     miku(ok?"Escuta. Esse silêncio é todo nosso.":"Respira. O plano mudou, a gente continua junto.",ok)+btn("accept","Aceitar o resultado →","primary")+
     btn("reroll","Rolar de novo · Sorte "+g.luck+"/2","",!g.luck));
 }
 function resolveRoll() {
   const {ok,pick}=g.roll;
   const type=jobFor(g.roll.type);g.roll=null;
-  if(pick===20){g.credits+=200;g.rep.rua++;note("Crítico. Sora omitiu seu nome no recibo.");}
+  if(pick===20&&type==="side"){g.credits+=200;g.rep.rua++;note("Crítico. Sora omitiu seu nome no recibo.");}
   if(pick===1){g.flags.voice=true;trace(12);note("Reika tem sua voz.");}
   if(type==="side"){
     g.flags.side=true;g.flags.sideOK=ok;
@@ -2103,9 +2103,9 @@ function move(action) {
   }
   let inc=(isNet(b)?8:4)+(network?m.noise:0)-(g.archetype==="netrunner"&&talent(4)?2:0);
   if(b.bleed>0){b.bleed--;inc+=5;}
+  if(g.flags.aikoTime&&b.turn%2===0){const assist=g.approval.aiko>=3?3:1;b.ram=Math.min(5,b.ram+1);b.bleed=0;hit+=assist;lines.push("Aiko recuperou RAM, cortou o sensor e causou +"+assist+" de dano.");}
+  if(g.flags.reikaTime&&b.turn%2===1){const assist=g.approval.reika>=3?3:1;guard=true;hit+=assist;lines.push("Reika cobriu você e causou +"+assist+" de dano.");}
   if(hit) lines.push("Alvo −"+hit+".");
-  if(g.flags.aikoTime&&b.turn%2===0){b.ram=Math.min(5,b.ram+1);b.bleed=0;hit+=g.approval.aiko>=3?3:1;lines.push("Aiko recuperou RAM e cortou o sensor.");}
-  if(g.flags.reikaTime&&b.turn%2===1){guard=true;hit+=g.approval.reika>=3?3:1;lines.push("Reika cobriu você.");}
   damageEnemy(b,hit,lines);
   const discovered=g.flags.found;
   trace(Math.max(0,inc));spend(2,isNet(b));
