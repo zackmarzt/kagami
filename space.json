@@ -1,0 +1,8 @@
+{
+  "description": "A cyberpunk visual novel game in Portuguese: a non-linear netrun story inside a megacorporation, with maps, RPG elements, cybersecurity mechanics and an AI advisor companion named Miku.",
+  "entry": "client/dist/index.html",
+  "name": "KAGAMI 鏡",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "visual-novel-cyberpunk"
+}
