@@ -733,6 +733,235 @@ body.quiet *,body.quiet *::before,body.quiet *::after{animation:none!important;t
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media print{*{clip-path:none!important;animation:none!important}body::before{display:none}}
+
+/* ===== Arena de batalha pixel (2026-12-18) =====
+   Pedido do Zack: tela de batalha imersiva com bonequinhos low pixel.
+   Só apresentação: história, sistemas, dano, saves e artes intactos.
+   Fundo reaproveita as artes aprovadas com tratamento pixel/scanline. */
+html,body{overflow-x:clip}
+.arena-wrap{width:100vw;margin-inline:calc(50% - 50vw);display:grid;gap:.65rem}
+.arena-pad{width:min(1100px,92vw);margin-inline:auto;display:grid;gap:.65rem}
+.arena-plates{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:stretch}
+.plate{clip-path:var(--cut-sm);border:1px solid var(--line);background:var(--surface-1);
+  padding:.6rem .8rem .7rem;display:grid;gap:.3rem;min-width:0}
+.plate.hero{border-left:3px solid var(--mint)}
+.plate.foe{border-right:3px solid var(--pink);text-align:right}
+.plate .pname{font:700 1.06rem/1.15 var(--display);letter-spacing:.04em;text-transform:uppercase;
+  color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .psub{font:600 .62rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#a79fd0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate .php{display:flex;align-items:baseline;gap:.45rem;font:600 .8rem var(--mono);color:#d6d0ec}
+.plate.foe .php{justify-content:flex-end}
+.plate .php b{font:700 1.25rem/1 var(--display);color:#fff}
+.plate.hero .php b{color:var(--mint)}
+.plate.foe .php b{color:var(--pink)}
+.hpbar{position:relative;height:14px;background:repeating-linear-gradient(90deg,#2b2154 0 11px,#171233 11px 13px);
+  clip-path:var(--cut-sm);overflow:hidden}
+.hpbar i{display:block;height:100%;transition:width .65s var(--ease)}
+.plate.hero .hpbar i{background:var(--mint)}
+.plate.foe .hpbar i{background:var(--pink)}
+.hpbar em{position:absolute;left:.35rem;top:50%;transform:translateY(-50%);font:600 .58rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#d9fff9;background:rgba(7,6,15,.55);padding:.05rem .35rem;font-style:normal}
+.plate.foe .hpbar em{color:#ffe3ee}
+.hpbar.low i{animation:danger-pulse .9s ease-in-out infinite}
+.pips{display:flex;gap:.45rem;align-items:center;font:600 .64rem var(--mono);
+  letter-spacing:.1em;text-transform:uppercase;color:#a79fd0;flex-wrap:wrap}
+.pips .piprow{display:inline-flex;gap:2px;vertical-align:middle;margin-left:.3rem}
+.pips .pip{width:10px;height:7px;background:#292150;clip-path:polygon(0 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+.pips .pip.on-en{background:var(--amber)}
+.pips .pip.on-ram{background:var(--mint)}
+.arena-vs{display:grid;place-items:center;font:700 1.3rem var(--display);color:var(--pink);
+  text-shadow:0 0 16px rgba(255,82,142,.8);padding-inline:.1rem}
+.arena-vs small{display:block;font:600 .62rem var(--mono);letter-spacing:.14em;color:#a79fd0;text-align:center}
+
+/* Palco */
+.arena-stage{position:relative;width:100%;height:clamp(242px,36dvh,340px);overflow:hidden;
+  background:#0a0817;border-block:1px solid rgba(93,235,220,.34);isolation:isolate}
+.arena-stage .stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  image-rendering:pixelated;transform:scale(1.04);filter:saturate(1.15) contrast(1.08) brightness(.82)}
+.arena-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(93,235,220,.05) 3px 4px),
+    linear-gradient(0deg,rgba(7,6,15,.88) 0%,rgba(7,6,15,.25) 30%,transparent 55%),
+    linear-gradient(180deg,rgba(7,6,15,.55),transparent 30%)}
+.arena-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:19%;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(93,235,220,.16) 0 2px,transparent 2px 44px),
+    repeating-linear-gradient(0deg,rgba(93,235,220,.13) 0 2px,transparent 2px 16px),
+    linear-gradient(180deg,transparent,rgba(20,16,48,.85));
+  border-top:2px solid rgba(93,235,220,.4)}
+.arena-stage .stage-tag{position:absolute;top:.7rem;right:.8rem;z-index:6;padding:.35rem .65rem;
+  background:var(--surface-0);border:1px solid rgba(93,235,220,.4);clip-path:var(--cut-sm);
+  font:600 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#d9fff9}
+.fighter{position:absolute;bottom:6.5%;z-index:3;width:clamp(98px,27vw,152px)}
+.fighter-hero{left:15%}
+.fighter-foe{right:11%;width:clamp(112px,31vw,176px)}
+.fighter-foe.boss{width:clamp(128px,35vw,198px)}
+.fighter-miku{left:2.5%;bottom:17%;width:clamp(62px,17vw,94px);z-index:2;opacity:.94}
+.fighter .shadow{position:absolute;left:8%;right:8%;bottom:-9px;height:14px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%)}
+.fighter-miku .shadow{background:radial-gradient(ellipse,rgba(168,85,247,.5),transparent 70%)}
+.fighter-inner{position:relative;animation:bob 2.3s ease-in-out infinite alternate}
+.fighter-foe .fighter-inner{animation-duration:2.9s;animation-delay:.4s}
+.fighter-miku .fighter-inner{animation:miku-float 3.4s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes miku-float{from{transform:translateY(3px);opacity:.88}to{transform:translateY(-7px);opacity:1}}
+.px-sprite{display:block;width:100%;height:auto;image-rendering:pixelated;
+  filter:drop-shadow(0 0 10px rgba(93,235,220,.25))}
+.fighter-foe .px-sprite{transform:scaleX(-1);filter:drop-shadow(0 0 12px rgba(255,82,142,.4))}
+.fighter-miku .px-sprite{filter:drop-shadow(0 0 14px rgba(168,85,247,.75))}
+.fighter-foe.phase2 .px-sprite{filter:drop-shadow(0 0 20px rgba(255,42,109,.85)) saturate(1.3)}
+.fighter .ftag{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;white-space:nowrap;
+  font:600 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#e6defc;
+  background:rgba(7,6,15,.78);padding:.22rem .55rem;clip-path:var(--cut-sm);
+  border:1px solid rgba(191,156,255,.4)}
+.fighter-foe .ftag{border-color:rgba(255,82,142,.55);color:#ffd3e4}
+.fighter-miku .ftag{border-color:rgba(191,156,255,.65);color:#e3ccff;bottom:-22px}
+
+/* Balão da Miku no palco */
+.miku-bubble{position:absolute;top:.7rem;left:.8rem;z-index:6;max-width:min(60%,430px);
+  background:rgba(29,20,56,.92);border:1px solid rgba(191,156,255,.6);border-left:3px solid var(--lilac);
+  clip-path:var(--cut-sm);padding:.55rem .75rem .65rem;box-shadow:var(--elev-2)}
+.miku-bubble .voice{margin-bottom:.2rem;font-size:.66rem}
+.miku-bubble .voice::after{display:none}
+.miku-bubble p{font-size:.9rem;line-height:1.45;color:#f7f3ff;max-width:none}
+.miku-bubble.tense{border-color:rgba(255,82,142,.7);border-left-color:var(--pink)}
+@media(max-width:560px){.miku-bubble{max-width:57%}.miku-bubble p{font-size:.84rem}}
+
+/* Raio de dados / efeitos de turno */
+.beam{position:absolute;z-index:4;left:31%;right:27%;top:44%;height:6px;opacity:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--mint) 0 14px,transparent 14px 22px);
+  filter:drop-shadow(0 0 8px rgba(93,235,220,.9))}
+.beam.lilac{background:repeating-linear-gradient(90deg,var(--lilac) 0 14px,transparent 14px 22px);
+  filter:drop-shadow(0 0 8px rgba(191,156,255,.9))}
+.beam.reverse{transform:scaleX(-1)}
+.dmg-num{position:absolute;z-index:7;left:50%;top:-14%;transform:translateX(-50%);pointer-events:none;
+  font:700 clamp(1.5rem,6vw,2.1rem)/1 var(--display);letter-spacing:.02em;color:#fff;
+  text-shadow:2px 2px 0 var(--pink),-1px -1px 0 rgba(7,6,15,.9),0 0 18px rgba(255,82,142,.8);
+  animation:dmg-rise 1.55s var(--ease) both}
+.dmg-num.hero-dmg{text-shadow:2px 2px 0 #b3123f,-1px -1px 0 rgba(7,6,15,.9),0 0 18px rgba(255,42,77,.9)}
+.dmg-num.heal{color:#d9fff9;text-shadow:2px 2px 0 #0d7a6e,-1px -1px 0 rgba(7,6,15,.9),0 0 18px rgba(93,235,220,.9)}
+.dmg-num.info{font-size:clamp(.95rem,3.6vw,1.2rem);color:#d9fff9;
+  text-shadow:2px 2px 0 #0d7a6e,-1px -1px 0 rgba(7,6,15,.9)}
+@keyframes dmg-rise{0%{opacity:0;transform:translate(-50%,14px) scale(.7)}
+  18%{opacity:1;transform:translate(-50%,0) scale(1.12)}
+  32%{transform:translate(-50%,-6px) scale(1)}
+  78%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+.shield-ring{position:absolute;inset:-12% -16%;z-index:4;pointer-events:none;opacity:0;
+  border:3px solid var(--mint);clip-path:polygon(50% 0,100% 22%,100% 78%,50% 100%,0 78%,0 22%);
+  filter:drop-shadow(0 0 12px rgba(93,235,220,.8))}
+
+.arena-stage.fx-blade .fighter-hero,.arena-stage.fx-skill[data-arch="solo"] .fighter-hero{animation:lunge-r .68s var(--ease)}
+.arena-stage.fx-blade .fighter-foe .fighter-inner,.arena-stage.fx-skill[data-arch="solo"] .fighter-foe .fighter-inner{animation:hurt .45s var(--ease) .18s}
+.arena-stage.fx-pulse .fighter-hero .fighter-inner,.arena-stage.fx-skill:not([data-arch="solo"]) .fighter-hero .fighter-inner{animation:cast .5s var(--ease)}
+.arena-stage.fx-pulse .beam,.arena-stage.fx-skill:not([data-arch="solo"]) .beam{animation:beam-fire .42s steps(3,end) .08s}
+.arena-stage.fx-pulse .fighter-foe .fighter-inner,.arena-stage.fx-skill:not([data-arch="solo"]) .fighter-foe .fighter-inner{animation:glitch-hurt .5s steps(2,end) .2s}
+.arena-stage.fx-cover .fighter-hero .fighter-inner{animation:crouch .6s var(--ease)}
+.arena-stage.fx-cover .shield-ring{animation:shield-pop .85s var(--ease)}
+.arena-stage.fx-miku .fighter-miku{animation:miku-dash .7s var(--ease)}
+.arena-stage.fx-miku .beam{animation:beam-fire .42s steps(3,end) .16s}
+.arena-stage.fx-miku .fighter-foe .fighter-inner{animation:glitch-hurt .55s steps(2,end) .28s}
+.arena-stage.fx-gel .fighter-hero .fighter-inner{animation:heal-glow .8s var(--ease)}
+.arena-stage.fx-counter .fighter-foe{animation:lunge-l .68s var(--ease) .78s}
+.arena-stage.fx-counter .fighter-hero .fighter-inner{animation:hurt .5s var(--ease) 1s}
+.arena-stage.fx-counter-net .beam{animation:beam-fire .55s steps(3,end) .82s}
+.arena-stage.fx-counter-net .fighter-hero .fighter-inner{animation:glitch-hurt .55s steps(2,end) 1.05s}
+@keyframes lunge-r{0%{transform:translateX(0)}38%{transform:translateX(min(17vw,120px))}55%{transform:translateX(min(19vw,132px))}100%{transform:translateX(0)}}
+@keyframes lunge-l{0%{transform:translateX(0)}38%{transform:translateX(max(-17vw,-120px))}55%{transform:translateX(max(-19vw,-132px))}100%{transform:translateX(0)}}
+@keyframes hurt{0%{transform:translateX(0);filter:brightness(2.4) saturate(.4)}
+  30%{transform:translateX(9px);filter:brightness(1.8)}
+  55%{transform:translateX(-6px)}80%{transform:translateX(3px);filter:none}100%{transform:translateX(0)}}
+@keyframes glitch-hurt{0%{transform:translate(0);filter:hue-rotate(90deg) brightness(1.9)}
+  25%{transform:translate(-8px,3px);filter:hue-rotate(-70deg) saturate(2.4)}
+  50%{transform:translate(7px,-3px);filter:invert(.25)}
+  75%{transform:translate(-4px,0);filter:hue-rotate(40deg)}100%{transform:translate(0);filter:none}}
+@keyframes cast{0%{transform:translateY(0)}35%{transform:translateY(-12px) scale(1.05)}100%{transform:translateY(0)}}
+@keyframes beam-fire{0%{opacity:0;clip-path:inset(0 100% 0 0)}30%{opacity:1;clip-path:inset(0 0 0 0)}
+  70%{opacity:1}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+@keyframes crouch{0%{transform:translateY(0)}40%{transform:translateY(9px) scaleY(.93)}100%{transform:translateY(0)}}
+@keyframes shield-pop{0%{opacity:0;transform:scale(.7)}30%{opacity:1;transform:scale(1.04)}
+  70%{opacity:.85}100%{opacity:0;transform:scale(1.12)}}
+@keyframes miku-dash{0%{transform:translate(0,0)}42%{transform:translate(min(20vw,140px),-16px)}
+  62%{transform:translate(min(22vw,152px),-10px)}100%{transform:translate(0,0)}}
+@keyframes heal-glow{0%{filter:none}35%{filter:brightness(1.7) drop-shadow(0 0 18px rgba(93,235,220,.95))}100%{filter:none}}
+.arena-stage.hero-low{box-shadow:inset 0 0 70px rgba(255,42,77,.5)}
+.arena-stage.hero-low .fighter-hero .px-sprite{animation:low-flicker 1.1s steps(2,end) infinite}
+@keyframes low-flicker{0%,100%{filter:drop-shadow(0 0 10px rgba(255,42,77,.65))}50%{filter:brightness(1.35) drop-shadow(0 0 16px rgba(255,42,77,.95))}}
+
+/* Faixa de intenção, log e menu numerado */
+.intent-strip{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;
+  background:#241a0d;border:1px solid rgba(255,181,83,.55);border-left:3px solid var(--amber);
+  clip-path:var(--cut-sm);padding:.5rem .8rem;font-size:.93rem;color:#ffe9c9}
+.intent-strip b{color:var(--amber);font:700 .78rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.arena .log{margin:0}
+.arena-menu{counter-reset:amove;display:grid;gap:.7rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.arena-menu .cmd{counter-increment:amove;grid-template-columns:2rem 1fr;min-height:78px}
+.arena-menu .cmd::before{content:counter(amove,decimal-leading-zero);grid-row:1/span 2;align-self:center;
+  font:600 .92rem var(--mono);color:rgba(93,235,220,.8)}
+.arena-menu .cmd.primary::before{color:rgba(34,6,15,.65)}
+.arena-menu .cmd b,.arena-menu .cmd small{grid-column:2}
+@media(min-width:900px){
+  .arena-stage{height:440px}
+  .fighter{width:168px}.fighter-foe{width:196px}.fighter-foe.boss{width:222px}.fighter-miku{width:104px}
+  .arena-menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .arena-plates{gap:.45rem}
+  .plate{padding:.5rem .6rem .6rem}
+  .plate .pname{font-size:.92rem;letter-spacing:.02em}
+  .plate .php b{font-size:1.08rem}
+  .arena-vs{font-size:1.05rem}
+  .fighter-hero{left:17%}
+  .fighter-foe{right:8%}
+  .fighter-miku{left:1.5%}
+  .arena-menu .cmd{min-height:76px;padding:.7rem 1.6rem .7rem .75rem}
+}
+
+/* Splash de entrada e encerramento */
+.arena-splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;
+  background:rgba(4,2,12,.72);animation:splash-life .95s var(--ease) both}
+.arena-splash::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,82,142,.07) 3px 4px)}
+.arena-splash .splash-box{position:relative;text-align:center;padding:1.4rem 2.2rem;
+  background:var(--surface-0);border-block:3px solid var(--pink);width:min(92vw,560px);
+  clip-path:var(--cut);animation:splash-in .38s var(--ease) both}
+.arena-splash .splash-kicker{font:600 .74rem var(--mono);letter-spacing:.3em;color:var(--amber);text-transform:uppercase}
+.arena-splash .splash-title{font:700 clamp(2.2rem,10vw,3.4rem)/1.05 var(--display);letter-spacing:.06em;
+  text-transform:uppercase;color:#fff;animation:splash-glitch .5s steps(2,end) .1s both}
+.arena-splash .splash-sub{font:600 .95rem var(--mono);letter-spacing:.12em;color:#d9fff9;text-transform:uppercase}
+@keyframes splash-life{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes splash-in{from{transform:translateX(-46px) skewX(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes splash-glitch{0%{text-shadow:4px 0 var(--pink),-4px 0 var(--mint);transform:translateX(3px)}
+  40%{text-shadow:-4px 0 var(--pink),4px 0 var(--mint);transform:translateX(-3px)}
+  100%{text-shadow:0 0 26px rgba(255,82,142,.75);transform:none}}
+.arena-end{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;background:#07060f;
+  animation:end-life 1.5s var(--ease) both}
+.arena-end .stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  image-rendering:pixelated;filter:saturate(1.1) brightness(.6)}
+.arena-end::before{content:"";position:absolute;inset:0;z-index:1;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(93,235,220,.05) 3px 4px),
+    linear-gradient(0deg,rgba(7,6,15,.92),transparent 55%)}
+.arena-end .end-title{position:absolute;z-index:5;left:0;right:0;top:16%;text-align:center;padding-inline:1rem;
+  font:700 clamp(2rem,9vw,3.2rem)/1.08 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;
+  text-shadow:0 0 30px rgba(93,235,220,.8);animation:splash-in .4s var(--ease) both}
+.arena-end.defeat .end-title{text-shadow:3px 0 var(--pink),-3px 0 var(--mint),0 0 30px rgba(255,42,77,.8)}
+.arena-end .end-sub{position:absolute;z-index:5;left:0;right:0;top:calc(16% + clamp(3rem,12vw,4.4rem));
+  text-align:center;font:600 .9rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#d6d0ec}
+.arena-end .fighter{bottom:13%}
+.arena-end .dissolve .px-sprite{animation:dissolve 1.05s steps(7,end) .15s both}
+@keyframes dissolve{0%{opacity:1;transform:scaleX(-1) translateY(0);filter:brightness(2)}
+  45%{opacity:.75;transform:scaleX(-1) translateY(-14px);filter:hue-rotate(80deg) brightness(1.6)}
+  100%{opacity:0;transform:scaleX(-1) translateY(-52px);filter:blur(3px) brightness(2.4)}}
+.arena-end .retreat .px-sprite{animation:retreat 1.05s var(--ease) .1s both}
+@keyframes retreat{to{opacity:0;transform:scaleX(-1) translateX(90px)}}
+.arena-end .fallen .px-sprite{animation:fallen 1s var(--ease) .15s both;transform-origin:50% 92%}
+@keyframes fallen{35%{filter:brightness(2.2) saturate(.3)}100%{transform:rotate(-78deg) translateY(8px);opacity:.55;filter:grayscale(.7)}}
+.arena-end.defeat{animation:end-life 1.5s var(--ease) both,defeat-shake .45s steps(2,end) .1s}
+@keyframes defeat-shake{0%{transform:translate(0)}25%{transform:translate(-7px,3px)}
+  50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,0)}100%{transform:none}}
+@keyframes end-life{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.particle{position:absolute;z-index:4;width:9px;height:9px;pointer-events:none;
+  animation:particle-fly 1s var(--ease) both}
+@keyframes particle-fly{0%{opacity:1;transform:translate(0,0) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(220deg)}}
+
 </style>
 </head>
 <body id="inicio">
@@ -1894,6 +2123,7 @@ function move(action) {
   saveAndDraw("battle");
 }
 function finish(kind,result){
+  arenaEnd(kind,result);
   if(["cao","mandibula","espera"].includes(kind)){lastFight(kind,result);return;}
   if(kind==="lacre"||kind==="porta"){endDuel(kind,result);return;}
   if(g.flags[kind])return;
@@ -1926,6 +2156,218 @@ function finish(kind,result){
   report(result==="rescue"?"Sete segundos":net?"Dentro do perímetro":"Passagem liberada",
     texts[result]+(earned?" +500¢ e +1 de Rua.":"")+" +"+xp+" XP.",outro,net?"logs":"market",result!=="rescue");
 }
+// 7b. Arena de batalha pixel (apresentação). Sprites low pixel desenhados
+// em grade 18×20; o fundo reaproveita as artes aprovadas. Nenhuma regra,
+// dano, probabilidade ou texto de história muda aqui.
+const PX = {"runner-netrunner": {"map": [".....KKKKKK.......", "....KHHHHHHK......", "...KHHHHHHHHK.....", "...KHKKKKKKHK.....", "...KHSSSSSSK......", "...KHMMMMMMK......", "...KHSSSSSSK......", "....KKSSSSKK......", ".....KSSSSK.......", "....KJJJJJJJK.....", "...KJJJJJJJJJK....", "...KJJAAJJJJJK....", "...KJJJJJJJJJJGGK.", "...KJJJJJJJK....K.", "...KJJJJJJJK...K..", "....KPPPPPPK......", "....KPPKPPK.......", "...KBBK.KBBK......", "...KBBK..KBBK.....", "..KKKKK...KKKK...."], "pal": {"K": "#14101f", "H": "#123a44", "S": "#e8b48c", "M": "#5debdc", "J": "#1d2b4a", "A": "#5debdc", "G": "#5debdc", "P": "#232038", "B": "#0e2b33"}}, "runner-solo": {"map": [".....KKKKKK.......", "....KRRRRRRK......", "...KRRRRRRRRK.....", "...KRSSSSSSRK.....", "...KSSSSSSSSK.....", "...KSSKKSSKK......", "...KSSSSSSSSK.....", "....KSSKKSSK......", ".....KSSSSK.......", "....KJJJJJJJK.....", "...KJJJJJJJJJK....", "...KJJAAJJJJJK....", "...KJJJJJJJJJJGGK.", "...KJJJJJJJK....K.", "...KJJJJJJJK...K..", "....KPPPPPPK......", "....KPPKPPK.......", "...KBBK.KBBK......", "...KBBK..KBBK.....", "..KKKKK...KKKK...."], "pal": {"K": "#14101f", "R": "#ff528e", "S": "#c68642", "J": "#3a1430", "A": "#ffb553", "G": "#f5f2ff", "P": "#2b1a2e", "B": "#57122c"}}, "runner-fantasma": {"map": ["...KKKKKKKKKKK....", "..KTTTTTTTTTTTK...", "....KSSSSSSSK.....", "....KSSSSSSSK.....", "....KSKKSSKKK.....", "....KSSSSSSSK.....", ".....KSSSSSK......", ".....KKKKKKK......", "......KSSSK.......", "....KJJJJJJJK.....", "...KJJJJJJJJJK....", "...KJJAAJJJJJK....", "...KJJJJJJJJJJGGK.", "...KJJJJJJJK....K.", "...KJJJJJJJK...K..", "....KPPPPPPK......", "....KPPKPPK.......", "...KBBK.KBBK......", "...KBBK..KBBK.....", "..KKKKK...KKKK...."], "pal": {"K": "#14101f", "T": "#2a1a4a", "S": "#f0c8a0", "J": "#241a46", "A": "#bf9cff", "G": "#bf9cff", "P": "#1c1831", "B": "#14101f"}}, "miku": {"map": ["...KKKKKKKKKK.KK..", "..KPPPPPPPPPPK.KPK", "..KPPSSSSSSPPK.KPK", "..KPSRRSSRRSPK.KPK", "..KPSRKSSRKSPK.KPK", "..KPSRRSSRRSPK.KPK", "..KPSSSKKSSSPK.KPK", "...KPSSSSSSPK..KPK", "....KKSSSSKK...KP.", "....KWWWWWWK......", "...KWWLLLLWWK.....", "...KWLWWWWLWK.....", "....KWWWWWWK......", "....KLLLLLLK......", ".....KLLLLK.......", "....K.L..L.K......", ".....L....L.......", "...L...L....L.....", "......L...........", ".................."], "pal": {"K": "#1a1033", "P": "#a855f7", "S": "#f2c49b", "R": "#ff2a4d", "W": "#2a1a4a", "L": "#bf9cff"}}, "street": {"map": ["..........KKKK....", ".........KDDDDK...", "....KKKK.KDYYDK...", "...KWWWWK.KKKK....", "..KWWWWWWK..K.....", "..KWKKKKWK........", "..KWKYYKWK........", "..KWWWWWWK........", "...KWWWWK.........", "....KCCCK.........", "...KCCCCCCK...KK..", "..KCCCCCCCCKKK....", "..KCCAACCCCCKGGK..", "..KCCCCCCK........", "...KPPPPK.........", "...KPPKPPK........", "...KPPKPPK........", "..KBBK.KBBK.......", "..KBBK..KBBK......", ".KKKKK...KKKK....."], "pal": {"K": "#14101f", "D": "#34304a", "Y": "#ffb553", "W": "#e8e2f2", "C": "#4a3a2a", "A": "#ffb553", "G": "#ff528e", "P": "#232038", "B": "#14101f"}}, "network": {"map": ["..................", "..KK..........KK..", ".KMMK........KMMK.", ".KMMMK......KMMMK.", "..KMMK.KKKK.KMMK..", "...KKKKEEEEKKKK...", "....KEEEEEEEEK....", "...KEEEMMMMEEEK...", "...KEEMWWKMMEEK...", "...KEEMWKPPMEEK...", "...KEEMMKKMMEEK...", "...KEEEMMMMEEEK...", "....KEEEEEEEEK....", ".....KKKEEKKK.....", ".......K..K.......", "......K....K......", ".....E......E.....", "..................", "..................", ".................."], "pal": {"K": "#0d2b33", "W": "#e8fbff", "E": "#123a44", "M": "#5debdc", "P": "#ff528e"}}, "network2": {"map": ["..................", "..KK..........KK..", ".KMMK........KMMK.", ".KMMMK......KMMMK.", "..KMMK.KKKK.KMMK..", "...KKKKFFFFKKKK...", "....KFFFFFFFFK....", "...KFFFMMMMFFFK...", "...KFFMPPKMMFFK...", "...KFFMPKPPMFFK...", "...KFFMMKKMMFFK...", "...KFFFMMMMFFFK...", "....KFFFFFFFFK....", ".....KKKFFKKK.....", ".......K..K.......", "......K....K......", ".....F......F.....", "..................", "..................", ".................."], "pal": {"K": "#2a0f1e", "P": "#ff82af", "F": "#57122c", "M": "#ffb553"}}, "lacre": {"map": ["......KKKKKK......", ".....KGGGGGGK.....", "....KGK....KGK....", "....KGK....KGK....", "...KKKKKKKKKKKK...", "..KYYYYYYYYYYYYK..", "..KYKKYYYYYYKKYK..", "..KYKKYYYYYYKKYK..", "..KYYYYKKKKYYYYK..", "..KYYYYKYYKYYYYK..", "..KYYYYKYYKYYYYK..", "..KYYYYKKKKYYYYK..", "..KYKKYYYYYYKKYK..", "..KYYYYYYYYYYYYK..", "...KKKKKKKKKKKK...", "....K.K.K.K.K.....", "...K...K...K......", "..K.....K....K....", "..................", ".................."], "pal": {"K": "#241a0d", "G": "#8a93a6", "Y": "#ffb553"}}, "porta": {"map": ["..................", "......KKKKK...M...", ".....KDDDDDK.M.M..", "....KDDDDDDDK..M..", "...KDDKKKKKDDK.M..", "...KDKPPPPPKDK....", "...KDKPWWKPKDK.K..", "...KDKPPPPPKDK..M.", "...KDDKKKKKDDK.M..", "....KDDDDDDDK.....", ".....KDDDDDK......", "......KKKKK.......", ".......KDK........", "......KDDDK.......", ".....KDDDDDK......", "....KKKKKKKKK.....", "...K.........K....", "..K...........K...", "..................", ".................."], "pal": {"K": "#14101f", "D": "#3b3364", "P": "#ff528e", "W": "#f5f2ff", "M": "#5debdc"}}, "cao": {"map": ["..................", "....KK......KK....", "...KAAK....KAAK...", "...KAAAKKKKAAAK...", "....KAAAAAAAAK....", "....KAYYAAYYAK....", "....KAAAAAAAAK....", ".....KAKKKKAK.....", ".....KAWKKWAK.....", "......KAAAAK......", "...KKKKPPPPKKKK...", "..KAAAAWWWWAAAAK..", "..KAAKAAAAAAKAAK..", "..KAAKAAAAAAKAAK..", "...KKKAAAAAAKKK...", "....KAK....KAK....", "....KAK....KAK....", "...KAAK....KAAK...", "...KKKK....KKKK...", ".................."], "pal": {"K": "#1a1208", "A": "#5a3d24", "Y": "#ffb553", "W": "#e8dcc8", "P": "#ff528e"}}, "mandibula": {"map": ["..KKKKKKKKKKKKKK..", ".KPPPPPPPPPPPPPPK.", ".KPWWKPWWKPWWKPPK.", ".KPWWKPWWKPWWKPPK.", "..KWWK.KWWK.KWWK..", "..KWK...KWK..KWK..", "...K.....K....K...", "..................", "......KRRRK.......", ".....KRRRRRK......", "......KRRRK.......", "...K.....K....K...", "..KWK...KWK..KWK..", "..KWWK.KWWK.KWWK..", ".KPWWKPWWKPWWKPPK.", ".KPWWKPWWKPWWKPPK.", ".KPPPPPPPPPPPPPPK.", "..KKKKKKKKKKKKKK..", "..................", ".................."], "pal": {"K": "#1c0714", "P": "#872044", "W": "#e8f6ff", "R": "#ff2a4d"}}, "espera": {"map": [".......KKKK.......", "......KCCCCK......", ".....KCCCCCCK.....", ".....KCKKKKCK.....", ".....KCKYYKCK.....", ".....KCKKKKCK.....", "......KCCCCK......", "....KKCCCCCCKK....", "...KCCCCCCCCCCK...", "...KCCKCCCCKCCK...", "...KCCKCCCCKCCK...", "...KCCCCCCCCCCK...", "...KCCCCCCCCCCK...", "....KCCCCCCCCK....", "....KCKCCCCKCK....", "....K.KCCCCK.K....", "......KCCCCK......", ".....K.K..K.K.....", "....K...K....K....", "...K....K.....K..."], "pal": {"K": "#0a1428", "C": "#1b3555", "Y": "#8bf1fa"}}};
+const pxCache = {};
+function pxSprite(id, accent) {
+  const key = id + "|" + (accent || "");
+  if (pxCache[key]) return pxCache[key];
+  const s = PX[id];
+  if (!s) return "";
+  let rects = "";
+  s.map.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      if (ch === ".") { x++; continue; }
+      let w = 1;
+      while (x + w < row.length && row[x + w] === ch) w++;
+      const fill = ch === "A" && accent ? accent : s.pal[ch];
+      rects += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${fill}"/>`;
+      x += w;
+    }
+  });
+  return pxCache[key] = `<svg class="px-sprite" viewBox="0 0 18 20" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+const originAccent = () => ({ liberdade: "#5debdc", excorpo: "#ff528e", divida: "#ffb553" })[g.origin] || "#5debdc";
+const foeSpriteId = b => b.kind === "network" && b.phase === 2 ? "network2" : b.kind;
+const foeJp = kind => ({ street: "通行料", network: "硝子の番人", lacre: "封印", porta: "代弁者", cao: "追跡犬", mandibula: "顎", espera: "待つ者" })[kind] || "対決";
+const arenaBgKey = kind => kind === "street" ? "bg-liberdade" : "bg-rede";
+const arenaBgLabel = kind => ({ street: "Rua · Beco 07", network: "Rede · Perímetro", lacre: "Rede · O Lacre", porta: "Rede · Porta-Voz", cao: "Rede · Cão de Rastro", mandibula: "Rede · Mandíbula", espera: "Rede · O Que Espera" })[kind] || "Rede";
+const arenaQuiet = () => settings.quiet || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fighter(cls, spriteHtml, tagText, extra = "") {
+  return `<div class="fighter ${cls}" ${extra}><div class="shadow"></div><div class="fighter-inner">${spriteHtml}</div>${tagText ? `<div class="ftag">${tagText}</div>` : ""}</div>`;
+}
+function arenaStage(b, mikuLine, tense) {
+  const boss = ["cao", "mandibula", "espera"].includes(b.kind) ? " boss" : "";
+  const phase = b.phase === 2 ? " phase2" : "";
+  const bg = ART[arenaBgKey(b.kind)] || "";
+  return `<div class="arena-stage${g.hp <= 4 ? " hero-low" : ""}" data-arch="${g.archetype}" role="img"
+      aria-label="Arena de batalha: ${safe(g.name)} e Miku contra ${foeName(b)}">
+    ${bg ? `<img class="stage-bg" src="${bg}" alt="" decoding="async">` : ""}
+    <div class="stage-tag">${arenaBgLabel(b.kind)}</div>
+    <div class="miku-bubble${tense ? " tense" : ""}"><div class="voice overline">Miku ミク · Implante</div><p>“${mikuLine}”</p></div>
+    <div class="beam" aria-hidden="true"></div>
+    ${fighter("fighter-miku", pxSprite("miku"), "Miku")}
+    ${fighter("fighter-hero", pxSprite("runner-" + g.archetype, originAccent()) + `<div class="shield-ring" aria-hidden="true"></div>`, safe(g.name))}
+    ${fighter("fighter-foe" + boss + phase, pxSprite(foeSpriteId(b)), foeName(b))}
+  </div>`;
+}
+const pips = (n, cls) => `<span class="piprow" aria-hidden="true">${Array.from({ length: 5 }, (_, i) => `<span class="pip${i < n ? " " + cls : ""}"></span>`).join("")}</span>`;
+
+// Som de batalha discreto sobre o sistema synth existente (mesmo mudo).
+function arenaTone(f0, f1, dur, delay = 0, type = "square", vol = .04) {
+  if (!settings.sound || !audioCtx) return;
+  const t = audioCtx.currentTime + delay;
+  const o = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  gain.gain.setValueAtTime(.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + .02);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(gain); gain.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + .05);
+}
+function arenaSfx(kind) {
+  if (!settings.sound || !audioCtx) return;
+  if (kind === "entry") { arenaTone(98, 98, .22, 0, "sine", .07); arenaTone(147, 147, .3, .12, "sine", .06); arenaTone(880, 220, .18, .05, "sawtooth", .025); }
+  else if (kind === "blade") { arenaTone(720, 140, .13, 0, "square", .035); arenaTone(180, 60, .16, .16, "square", .05); }
+  else if (kind === "zap") { arenaTone(990, 180, .2, 0, "sawtooth", .032); arenaTone(1400, 300, .14, .18, "square", .028); }
+  else if (kind === "shield") arenaTone(330, 330, .25, 0, "sine", .045);
+  else if (kind === "heal") { arenaTone(523, 523, .16, 0, "sine", .04); arenaTone(784, 784, .22, .12, "sine", .04); }
+  else if (kind === "miku") { arenaTone(659, 659, .14, 0, "triangle", .045); arenaTone(988, 988, .2, .1, "triangle", .04); }
+  else if (kind === "hurt") arenaTone(150, 65, .2, 0, "triangle", .055);
+  else if (kind === "win") [523, 659, 784, 1046].forEach((f, i) => arenaTone(f, f, .24, i * .11, "triangle", .045));
+  else if (kind === "lose") [392, 330, 262, 196].forEach((f, i) => arenaTone(f, f, .3, i * .14, "triangle", .045));
+}
+
+// Efeitos de turno: snapshot antes do move, animação sobre o estado já resolvido.
+let arenaFx = null, arenaEndFx = null, arenaPrevScene = null;
+function arenaSnapshot(action) {
+  if (!g?.battle) return null;
+  const b = g.battle;
+  return { action, kind: b.kind, foeHp: b.hp, foeMax: b.max, hp: g.hp, maxHp: g.maxHp };
+}
+function arenaAfterMove(snap) {
+  if (!snap || !g?.battle) return; // fim de combate é tratado por arenaEnd
+  const log = g.battle.log || "";
+  const foeDmg = Number((log.match(/Alvo −(\d+)/) || [])[1] || 0);
+  const heroDmg = Number((log.match(/−(\d+) de integridade/) || [])[1] || 0);
+  const blocked = /bloqueado/.test(log), blinded = /Sensor cego/.test(log);
+  const heal = Math.max(0, g.hp - snap.hp + heroDmg);
+  arenaFx = { ...snap, foeDmg, heroDmg, blocked, blinded, heal };
+  applyArenaFx();
+}
+function dmgNum(fighterEl, text, cls, delay) {
+  if (!fighterEl) return;
+  const el = document.createElement("div");
+  el.className = "dmg-num " + cls;
+  el.textContent = text;
+  el.style.animationDelay = delay + "s";
+  el.setAttribute("aria-hidden", "true");
+  fighterEl.appendChild(el);
+  setTimeout(() => el.remove(), 1900 + delay * 1000);
+}
+function applyArenaFx() {
+  const fx = arenaFx; arenaFx = null;
+  if (!fx) return;
+  const stage = document.querySelector(".arena-stage");
+  if (!stage) return;
+  // Barras drenam do valor anterior para o atual.
+  const drain = (sel, from, max) => {
+    const bar = document.querySelector(sel);
+    if (!bar) return;
+    const target = bar.style.width;
+    bar.style.transition = "none";
+    bar.style.width = (100 * from / max) + "%";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bar.style.transition = "";
+      bar.style.width = target;
+    }));
+  };
+  drain(".plate.foe .hpbar i", fx.foeHp, fx.foeMax);
+  drain(".plate.hero .hpbar i", fx.hp, fx.maxHp);
+  if (arenaQuiet()) return;
+  const hero = stage.querySelector(".fighter-hero");
+  const foe = stage.querySelector(".fighter-foe");
+  const beam = stage.querySelector(".beam");
+  const net = fx.kind !== "street";
+  stage.classList.add("fx-" + fx.action);
+  if (fx.action === "pulse" || fx.action === "skill" && g.archetype !== "solo") beam?.classList.toggle("lilac", fx.action === "skill");
+  if (fx.action === "miku") beam?.classList.add("lilac");
+  if (fx.foeDmg > 0) dmgNum(foe, "−" + fx.foeDmg, "", .28);
+  if (fx.heal > 0 && (fx.action === "gel" || fx.action === "miku")) dmgNum(hero, "+" + fx.heal, "heal", .25);
+  if (fx.action === "cover") dmgNum(hero, "GUARDA", "info", .15);
+  if (fx.blinded) dmgNum(foe, "CEGO", "info", 1);
+  const counter = fx.heroDmg > 0 || fx.blocked;
+  if (counter) {
+    stage.classList.add(net ? "fx-counter-net" : "fx-counter");
+    if (net) beam?.classList.add("reverse");
+    if (fx.heroDmg > 0) dmgNum(hero, "−" + fx.heroDmg, "hero-dmg", 1.05);
+    if (fx.blocked) dmgNum(hero, "BLOQUEADO", "info", 1.05);
+  }
+  arenaSfx(fx.action === "blade" || fx.action === "skill" && g.archetype === "solo" ? "blade"
+    : fx.action === "pulse" || fx.action === "skill" ? "zap"
+    : fx.action === "cover" ? "shield" : fx.action === "gel" ? "heal" : fx.action === "miku" ? "miku" : "");
+  if (fx.heroDmg > 0) setTimeout(() => arenaSfx("hurt"), 1020);
+  setTimeout(() => stage.classList.remove("fx-" + fx.action, "fx-counter", "fx-counter-net"), 2300);
+}
+
+// Entrada e encerramento: overlays breves, puláveis ao toque, fora do save.
+function arenaSplash() {
+  if (arenaQuiet() || !g?.battle) return;
+  const el = document.createElement("div");
+  el.className = "arena-splash";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<div class="splash-box"><div class="splash-kicker">${foeJp(g.battle.kind)} · Fase ${g.battle.phase}</div>
+    <div class="splash-title">Confronto</div>
+    <div class="splash-sub">${safe(g.name)} + Miku × ${foeName(g.battle)}</div></div>`;
+  document.body.appendChild(el);
+  arenaSfx("entry");
+  const kill = () => el.remove();
+  setTimeout(kill, 980);
+  addEventListener("pointerdown", kill, { once: true });
+}
+function arenaEnd(kind, result) {
+  if (!g?.battle || arenaQuiet()) return;
+  arenaEndFx = { kind, result, name: g.name, archetype: g.archetype, origin: g.origin, phase: g.battle.phase };
+}
+function arenaEndOverlay(fx) {
+  const win = fx.result === "win", rescue = fx.result === "rescue";
+  const title = win ? "Sinal livre" : rescue ? "Sinal perdido" : fx.result === "bargain" ? "Trégua comprada" : fx.result === "hack" ? "Atalho aberto" : "Saída forçada";
+  const sub = win ? foeName({ kind: fx.kind }) + " neutralizado" : rescue ? "Miku te puxou de volta" : foeName({ kind: fx.kind }) + " ficou para trás";
+  const el = document.createElement("div");
+  el.className = "arena-end" + (rescue ? " defeat" : "");
+  el.setAttribute("aria-hidden", "true");
+  const bg = ART[arenaBgKey(fx.kind)] || "";
+  const boss = ["cao", "mandibula", "espera"].includes(fx.kind) ? " boss" : "";
+  el.innerHTML = `${bg ? `<img class="stage-bg" src="${bg}" alt="" decoding="async">` : ""}
+    <div class="end-title">${title}</div><div class="end-sub">${sub}</div>
+    ${fighter("fighter-miku", pxSprite("miku"), "Miku")}
+    ${fighter("fighter-hero" + (rescue ? " fallen" : ""), pxSprite("runner-" + fx.archetype, ({ liberdade: "#5debdc", excorpo: "#ff528e", divida: "#ffb553" })[fx.origin]), safe(fx.name))}
+    ${fighter("fighter-foe" + boss + (win ? " dissolve" : rescue ? "" : " retreat"),
+      pxSprite(fx.kind === "network" && fx.phase === 2 ? "network2" : fx.kind), foeName({ kind: fx.kind }))}`;
+  document.body.appendChild(el);
+  if (win) {
+    const foeEl = el.querySelector(".fighter-foe");
+    const colors = ["#ff528e", "#5debdc", "#bf9cff", "#ffb553", "#f5f2ff"];
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement("span");
+      p.className = "particle";
+      p.style.background = colors[i % colors.length];
+      p.style.left = (18 + Math.random() * 64) + "%";
+      p.style.top = (12 + Math.random() * 70) + "%";
+      p.style.setProperty("--dx", (Math.random() * 170 - 85) + "px");
+      p.style.setProperty("--dy", (-40 - Math.random() * 130) + "px");
+      p.style.animationDelay = (0.12 + Math.random() * 0.35) + "s";
+      foeEl.appendChild(p);
+    }
+  }
+  arenaSfx(win ? "win" : rescue ? "lose" : "shield");
+  const kill = () => el.remove();
+  setTimeout(kill, 1550);
+  addEventListener("pointerdown", kill, { once: true });
+}
+function arenaRender(scene) {
+  if (scene === "battle" && arenaPrevScene !== "battle") arenaSplash();
+  if (scene !== "battle" && arenaEndFx) { const fx = arenaEndFx; arenaEndFx = null; arenaEndOverlay(fx); }
+  arenaPrevScene = scene;
+}
+
 function battle() {
   const b=g.battle, m=moves(b), net=isNet(b), [name,hit,fx]=intent(b);
   const baseNoise=(net?8:4)+(b.bleed?5:0)-(g.archetype==="netrunner"&&talent(4)?2:0);
@@ -1933,26 +2375,49 @@ function battle() {
   const surge=boosted-noiseAfterGear(baseNoise);
   const init=b.heroInit>=b.enemyInit?`Você ${b.heroInit} → Miku → ${foeName(b)} ${b.enemyInit}`:`${foeName(b)} ${b.enemyInit} → Você ${b.heroInit} → Miku`;
   const action=(id,t,s,off=false,kind="")=>act("move:"+id,t,s,kind,off);
-  return cols(
-    `<div class="combathead"><h2>${foeName(b)}</h2><div class="overline">Fase ${b.phase} · Turno ${b.turn}</div></div>
-    <div class="track"><span>Alvo</span><span>${b.hp} / ${b.max}</span><div class="meter foe"><i style="width:${100*b.hp/b.max}%"></i></div></div>`+
-    art(b.kind)+(members().length?chips(...members()):"")+`<p class="brief">Iniciativa · ${init}</p><p class="log" aria-live="polite">${safe(b.log)}</p>`+
-    chips(b.overload?"Sobrecarga ×"+b.overload:"",b.loop?"Feedback −1 ×"+b.loop:"",b.bleed?"Sangramento +5 ×"+b.bleed:"",b.recon?"Fraqueza · "+weakness(b):"Fraqueza oculta")+
-    `<p><b class="pink">A seguir</b> · ${name} · ${hit} de dano base${fx==="bleed"?" + sangramento":fx?" + feedback":""}.</p>`,
-    tag("Energia "+b.energy+"/5　 RAM "+b.ram+"/5　 Rastro +"+noiseAfterGear(baseNoise)+"/turno"+(net?" · 4¢":""))+
-    (b.kind==="porta"?tag("Eco · "+(b.band==="rede"?"Alterne para o corpo":b.band==="corpo"?"Alterne para a rede":"Alterne as camadas")):b.kind==="lacre"?tag("Mantenha 3 RAM antes de cada turno par"):"")+
-    cards(action("blade","Lâmina",m.blade+" de dano · "+m.energy+" de energia",b.energy<m.energy,"primary"),
-      action("pulse","Pulso de rede",m.pulse+" de dano · "+m.ram+" RAM"+(surge?" · rastro total +"+boosted:""),b.ram<m.ram,"accent"),
-      action("skill",m.special[0],m.special[1]+(surge&&g.archetype!=="solo"?" · rastro total +"+boosted:""),m.special[2]),
-      action("cover","Cobertura","Bloqueia 5 e limpa efeitos · +3 energia e +2 RAM"),
-      action("miku","Chamar Miku","Cega, revela e cura 3 · uma vez",!b.assist),
-      action("gel","Med-gel ×"+g.inventory.filter(x=>x==="medgel").length,"Cura 5 · usa o turno",!g.inventory.includes("medgel")||g.hp===g.maxHp))+
-    `<details><summary>Sair do confronto</summary><div class="stack inside">
-      ${act("out:run","Fugir com a pista","Perde a carga · Rua −1 · +20 min")}
-      ${act("out:bargain","Negociar trégua","Dívida de 350¢ com Yuna")}
-      ${act("out:hack","Hackear a saída","Rastro +20")}
-    </div></details>`+
-    miku(g.hp<=4?"Eu ainda te sinto. Se precisar, a gente larga a carga e sai.":!b.assist?"Preciso descansar a vista. Continuo aqui, contando tua respiração.":b.kind==="cao"?"O Cão atravessou o meu canal. Se a gente deixar rastro, ele morde mais forte.":b.kind==="mandibula"?"No terceiro golpe ele fecha os dentes. Fica perto de mim.":b.kind==="espera"?"Ele está repetindo seu último gesto. Faz uma coisa diferente.":b.phase===2?"O olho abriu as asas. Posso cegar os drones por um turno.":net?"Se a lente fechar, me chama. Eu sei como ele enxerga.":"Eu fico na mira dele. Você cuida de sair daqui.",g.hp>4),"battle");
+  const mikuLine=g.hp<=4?"Eu ainda te sinto. Se precisar, a gente larga a carga e sai.":!b.assist?"Preciso descansar a vista. Continuo aqui, contando tua respiração.":b.kind==="cao"?"O Cão atravessou o meu canal. Se a gente deixar rastro, ele morde mais forte.":b.kind==="mandibula"?"No terceiro golpe ele fecha os dentes. Fica perto de mim.":b.kind==="espera"?"Ele está repetindo seu último gesto. Faz uma coisa diferente.":b.phase===2?"O olho abriu as asas. Posso cegar os drones por um turno.":net?"Se a lente fechar, me chama. Eu sei como ele enxerga.":"Eu fico na mira dele. Você cuida de sair daqui.";
+  const foePct=Math.round(100*b.hp/b.max), heroPct=Math.round(100*g.hp/g.maxHp);
+  return `<div class="arena-wrap battle arena">
+    <div class="arena-pad">
+      <div class="arena-plates">
+        <div class="plate hero">
+          <div class="pname">${safe(g.name)}</div>
+          <div class="psub">${role(g).name} · Nv. ${g.level}</div>
+          <div class="php"><b>${g.hp}</b><span>/ ${g.maxHp}</span></div>
+          <div class="hpbar${g.hp<=4?" low":""}"><i style="width:${heroPct}%"></i><em>Integridade</em></div>
+          <div class="pips"><span>Energia${pips(b.energy,"on-en")}</span><span>RAM${pips(b.ram,"on-ram")}</span><span>Rastro ${g.trace}% · Hum. ${g.humanity}</span></div>
+        </div>
+        <div class="arena-vs"><div>VS<small>Turno ${b.turn}</small></div></div>
+        <div class="plate foe">
+          <div class="pname">${foeName(b)}</div>
+          <div class="psub">${foeJp(b.kind)} · Fase ${b.phase}</div>
+          <div class="php"><b>${b.hp}</b><span>/ ${b.max}</span></div>
+          <div class="hpbar${foePct<=25?" low":""}"><i style="width:${foePct}%"></i><em>Alvo</em></div>
+          <div class="pips" style="justify-content:flex-end"><span>Rastro +${noiseAfterGear(baseNoise)}/turno${net?" · 4¢":""}</span><span>${net?"ICE · defesa ativa":"Drone de apoio"}</span></div>
+        </div>
+      </div>
+    </div>
+    ${arenaStage(b,mikuLine,g.hp<=4)}
+    <div class="arena-pad">
+      <div class="intent-strip"><b>A seguir</b><span>${name} · ${hit} de dano base${fx==="bleed"?" + sangramento":fx?" + feedback":""}.</span>
+      ${b.kind==="porta"?`<span>Eco · ${b.band==="rede"?"Alterne para o corpo":b.band==="corpo"?"Alterne para a rede":"Alterne as camadas"}</span>`:b.kind==="lacre"?`<span>Mantenha 3 RAM antes de cada turno par</span>`:""}</div>
+      <p class="log" aria-live="polite">${safe(b.log)}</p>
+      <div class="arena-menu">
+        ${action("blade","Lâmina",m.blade+" de dano · "+m.energy+" de energia",b.energy<m.energy,"primary")}
+        ${action("pulse","Pulso de rede",m.pulse+" de dano · "+m.ram+" RAM"+(surge?" · rastro total +"+boosted:""),b.ram<m.ram,"accent")}
+        ${action("skill",m.special[0],m.special[1]+(surge&&g.archetype!=="solo"?" · rastro total +"+boosted:""),m.special[2])}
+        ${action("cover","Cobertura","Bloqueia 5 e limpa efeitos · +3 energia e +2 RAM")}
+        ${action("miku","Chamar Miku","Cega, revela e cura 3 · uma vez",!b.assist)}
+        ${action("gel","Med-gel ×"+g.inventory.filter(x=>x==="medgel").length,"Cura 5 · usa o turno",!g.inventory.includes("medgel")||g.hp===g.maxHp)}
+      </div>
+      ${chips("Iniciativa · "+init,...members(),b.overload?"Sobrecarga ×"+b.overload:"",b.loop?"Feedback −1 ×"+b.loop:"",b.bleed?"Sangramento +5 ×"+b.bleed:"",b.recon?"Fraqueza · "+weakness(b):"Fraqueza oculta")}
+      <details><summary>Sair do confronto</summary><div class="stack inside">
+        ${act("out:run","Fugir com a pista","Perde a carga · Rua −1 · +20 min")}
+        ${act("out:bargain","Negociar trégua","Dívida de 350¢ com Yuna")}
+        ${act("out:hack","Hackear a saída","Rastro +20")}
+      </div></details>
+    </div>
+  </div>`;
 }
 function useGel(){
   const i=g.inventory.indexOf("medgel");
@@ -2044,6 +2509,7 @@ function render(stay=false) {
       `<p class="brief">Jogo offline · Salvamento automático e três espaços manuais.</p>`,
       miku("O bar da Yuna tem duas entradas. Hoje ela mandou a gente entrar pela cozinha. Leva o casaco."));
   }else $("play").innerHTML=playing?scene():creator();
+  arenaRender(playing?g.scene:screen);
   if(!stay)scrollTo(0,0);
 }
 
@@ -2162,7 +2628,7 @@ function handle(action) {
       const r=routes[+id];g.credits-=r.price;g.flags.route=+id;
       trace(r.noise);spend(r.mins,true);note("Conexão · "+r.name);startFight("network");break;
     }
-    case "move":move(id);break;
+    case "move":{const snap=arenaSnapshot(id);move(id);arenaAfterMove(snap);break;}
     case "out":finish(g.battle.kind,id);break;
     case "logs":closeLogs(id);break;
   }
