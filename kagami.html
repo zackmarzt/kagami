@@ -318,6 +318,421 @@ body:not(.quiet) #stage h1 { animation:signal 12s infinite }
 .quiet #stage .sky { transform:none }
 #topbar .row { max-width:100% }
 @media(max-width:480px){#topbar .word { display:none } #topbar .row{width:100%;justify-content:space-between} #topbar .btn{padding:.45rem} }
+
+/* Artes da Miku (2026-12-18): ilustrações reais no lugar dos SVG/gradientes
+   e layout em tela cheia no celular. Só apresentação; história intacta. */
+html,body{min-height:100%}
+#game{min-height:100dvh;display:flex;flex-direction:column}
+#topbar{position:sticky;top:0;z-index:20;background:rgba(14,12,25,.94);backdrop-filter:blur(10px)}
+#stage .hero,#bookHero .hero{display:flex;align-items:flex-end;border-block:0}
+#stage .hero{min-height:calc(100dvh - 63px)}
+#bookHero .hero{min-height:72dvh}
+.hero img.sky{object-fit:cover;object-position:center 30%}
+#stage .hero::after,#bookHero .hero::after{background:linear-gradient(90deg,rgba(11,10,24,.88) 0%,rgba(14,11,28,.55) 36%,transparent 68%),linear-gradient(0deg,rgba(11,10,21,.96) 0%,rgba(11,10,21,.45) 36%,transparent 60%)}
+#stage .hero .wrap,#bookHero .hero .wrap{position:relative;z-index:2;padding:clamp(2rem,6vh,4.5rem) 0 clamp(2.2rem,7vh,4rem)}
+.hook,.pitch,.loc{text-shadow:0 2px 14px rgba(4,2,16,.9)}
+.visual{aspect-ratio:16/9}
+.visual .art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.visual .micro{z-index:3}
+.visual .art-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 0 14px rgba(255,82,142,.55))}
+.visual.banner{aspect-ratio:auto;height:190px}
+.battle .visual{aspect-ratio:auto;height:220px}
+img.avatar{aspect-ratio:1;object-fit:cover;object-position:center 20%}
+.cast img{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:center 20%;border:1px solid #a77bed;flex:none}
+.map{background:linear-gradient(rgba(9,7,22,.66),rgba(9,7,22,.82)),var(--art-rede) center/cover}
+.map:has(svg[aria-label^="Distritos"]){background:linear-gradient(rgba(9,7,22,.62),rgba(9,7,22,.8)),var(--art-liberdade) center/cover}
+.map svg{position:relative;z-index:1}
+.map svg rect[fill="url(#tiles)"]{fill:transparent}
+.lore-thumb{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:center 20%;float:left;margin:.15rem .85rem .35rem 0;border:1px solid #a77bed}
+#play{padding-bottom:calc(3rem + env(safe-area-inset-bottom,0px))}
+@media(max-width:720px){
+  #stage .hero{min-height:calc(100dvh - 51px)}
+  .hero img.sky{object-position:center 24%}
+  #stage .hero::after{background:linear-gradient(0deg,rgba(11,10,21,.97) 0%,rgba(11,10,21,.72) 42%,rgba(11,10,21,.08) 72%,transparent 88%)}
+  #stage .hero .wrap{padding:1.1rem 0 1.5rem}
+  #stage h1{width:min(88%,430px);margin:.7rem 0 1rem}
+  .pitch{max-width:36ch;font-size:.99rem}
+  #start .row{gap:.55rem}
+  #start .btn{flex:1 1 42%;padding:.95rem .8rem}
+  .cast img{width:64px;height:64px}
+  .battle .visual{height:142px}
+  .visual.banner{height:150px}
+}
+@media print{.visual,.cast img,.lore-thumb{display:none}}
+
+/* ===== UI da Miku (2026-12-18): passe de polimento visual completo =====
+   Só apresentação e interação: história, sistemas, textos e saves intactos.
+   Sistema: painéis HUD com canto cortado, rosa/mint/lilás sobre noite
+   profunda, Rajdhani nos títulos e comandos, mono nos dados. */
+:root{
+  --night:#07060f; --panel:#141126; --line:#3b3364; --ink:#f5f2ff;
+  --dim:#c8c2e0; --pink:#ff528e; --mint:#5debdc; --lilac:#bf9cff; --amber:#ffb553;
+  --display:"Rajdhani","Segoe UI",system-ui,sans-serif;
+  --mono:"Share Tech Mono","Cascadia Mono",Consolas,monospace;
+  --sans:system-ui,"Segoe UI",Roboto,sans-serif;
+  --cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
+  --cut-sm:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);
+  /* Sistema: papéis de cor, tipo, espaçamento, motion e elevação.
+     Tese visual: cyberpunk japonês editorial — blocos chapados de alto
+     contraste, canto cortado, rótulos mono, nada de mesh/glass. */
+  --surface-0:#07060f; --surface-1:#100d22; --surface-2:#171233; --surface-3:#211a46;
+  --text-1:#f5f2ff; --text-2:#d6d0ec; --text-3:#a79fd0;
+  --fs-xs:.72rem; --fs-sm:.82rem; --fs-base:1rem; --fs-md:1.09rem; --fs-lg:1.32rem;
+  --fs-xl:clamp(1.75rem,5.4vw,2.5rem);
+  --space-1:.5rem; --space-2:.75rem; --space-3:1rem; --space-4:1.25rem; --space-5:1.75rem;
+  --dur-1:.16s; --dur-2:.34s; --dur-3:.55s; --ease:cubic-bezier(.2,.8,.25,1);
+  --elev-1:0 6px 18px rgba(0,0,0,.42); --elev-2:0 14px 36px rgba(0,0,0,.5);
+  --elev-3:0 30px 80px rgba(0,0,0,.7);
+}
+body{background:var(--night);font:1rem/1.6 var(--sans)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 47px,rgba(140,125,220,.05) 47px 48px),
+    repeating-linear-gradient(90deg,transparent 0 47px,rgba(140,125,220,.05) 47px 48px),
+    var(--surface-0)}
+::selection{background:var(--pink);color:#1c0714}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0817}
+::-webkit-scrollbar-thumb{background:#38305e;border-radius:6px;border:2px solid #0a0817}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;box-shadow:0 0 0 5px rgba(93,235,220,.16)}
+
+/* Tipografia */
+h2{font:700 var(--fs-xl)/1.08 var(--display);letter-spacing:.015em;
+  text-transform:uppercase;color:var(--ink);margin:.45rem 0 1.05rem;text-wrap:balance}
+h3{font:600 var(--fs-lg)/1.2 var(--display);letter-spacing:.02em;color:var(--ink)}
+p,li{color:#d6d0ec}
+.lead{font-size:1.14rem;line-height:1.6;color:var(--ink)}
+.brief,.dim{color:#b3abd2;font-size:.92rem}
+.overline{display:flex;align-items:center;gap:.65rem;font:600 var(--fs-xs)/1.5 var(--mono);
+  letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
+.overline::before{content:"";width:26px;height:2px;flex:none;background:var(--pink);
+  box-shadow:0 0 10px rgba(255,82,142,.8)}
+.micro{font:600 var(--fs-xs)/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.micro:not(.loc)::before{content:"▸ ";color:var(--pink)}
+.tag{font:600 var(--fs-xs)/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+
+/* Topbar + HUD */
+#topbar{background:var(--surface-0);
+  border-bottom:1px solid rgba(255,82,142,.32);box-shadow:var(--elev-1)}
+#topbar .tools{min-height:60px;padding-block:.5rem}
+.word{font:700 1.42rem var(--display);letter-spacing:.1em;color:#fff}
+.word i{color:var(--pink);font-style:normal;text-shadow:0 0 14px rgba(255,82,142,.85)}
+.hud{--hud-pad:.75rem;display:flex;flex-wrap:wrap;align-items:stretch;gap:0;padding:0;border-top:1px solid rgba(59,51,100,.55);
+  background:var(--surface-1)}
+.hud .stat{position:relative;flex:1 1 0;min-width:82px;display:flex;flex-direction:column;gap:1px;
+  padding:.52rem var(--hud-pad) .78rem;border-left:1px solid rgba(59,51,100,.5)}
+.hud .stat:first-child{border-left:0;padding-left:0}
+.hud .stat small{font:600 .64rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#a79fd0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .stat strong,.hud .stat em{font:700 1.12rem/1.15 var(--display);letter-spacing:.03em;color:var(--ink);font-style:normal}
+.hud .stat.who small{color:var(--mint)}
+.hud .stat.hp strong{color:var(--mint)}
+.hud .stat.trace em{color:var(--pink)}
+.hud .stat.hum strong{color:var(--lilac)}
+.hud .stat::after{content:"";position:absolute;left:var(--hud-pad);right:var(--hud-pad);bottom:.42rem;height:4px;background:#292150}
+.hud .stat i{position:absolute;left:var(--hud-pad);bottom:.42rem;height:4px;z-index:1;
+  width:calc((100% - 2*var(--hud-pad))*var(--v,0));transition:width var(--dur-3) var(--ease)}
+.hud .stat.hp i{background:var(--mint)}
+.hud .stat.trace i{background:var(--pink)}
+.hud .stat.hum i{background:var(--lilac)}
+.hud .stat:not(.hp):not(.trace):not(.hum)::after{display:none}
+.hud .stat.danger small{color:var(--pink)}
+.hud .stat.danger i{animation:danger-pulse 1s ease-in-out infinite}
+@keyframes danger-pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.75)}}
+
+/* Botões e comandos (escolhas) */
+.btn,.cmd{clip-path:var(--cut-sm);border:1px solid var(--line);
+  background:var(--surface-2);color:var(--text-1);
+  transition:transform var(--dur-1) var(--ease),background var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.btn{font:600 1rem/1.3 var(--display);letter-spacing:.05em;text-transform:uppercase;
+  padding:.78rem 1.25rem;min-height:50px;text-align:center}
+.cmd{position:relative;width:100%;display:grid;grid-template-columns:1fr;gap:.28rem;align-content:center;
+  min-height:66px;padding:1rem 2.5rem 1rem 1.1rem;border-left:3px solid rgba(191,156,255,.4)}
+.cmd b{font:600 var(--fs-md)/1.28 var(--display);letter-spacing:.02em;color:var(--ink)}
+.cmd small{display:block;font:400 .9rem/1.45 var(--sans);color:#bdb5da}
+.cmd::after{content:"›";position:absolute;right:.95rem;top:50%;transform:translateY(-54%);
+  font:700 1.5rem/1 var(--display);color:rgba(191,156,255,.55);transition:transform var(--dur-1) var(--ease),color var(--dur-1) var(--ease)}
+.cmd.primary,.btn.primary{background:var(--pink);
+  border-color:var(--pink);border-left-color:#ffd3e4;color:#22060f;
+  box-shadow:var(--elev-1)}
+.cmd.primary b{color:#22060f}
+.cmd.primary small{color:#57122c}
+.cmd.primary::after{color:rgba(34,6,15,.55)}
+.cmd.accent,.btn.accent{background:#0d2b33;
+  border-color:rgba(93,235,220,.55);border-left-color:var(--mint);color:#d9fff9}
+.cmd.accent small{color:#a9e6dd}
+.cmd.accent::after{color:rgba(93,235,220,.7)}
+@media(hover:hover){
+  .btn:hover{border-color:var(--lilac);background:var(--surface-3);
+    transform:translateY(-1px);box-shadow:var(--elev-1)}
+  .btn.primary:hover{background:#ff6fa5;box-shadow:var(--elev-2)}
+  .btn.accent:hover{border-color:var(--mint);background:#123a44}
+  .cmd:hover{border-color:var(--lilac);border-left-color:var(--pink);
+    background:var(--surface-3);transform:translateX(3px);box-shadow:var(--elev-2)}
+  .cmd:hover::after{color:var(--pink);transform:translate(3px,-54%)}
+  .cmd.primary:hover{border-color:#ff6fa5;border-left-color:#fff;background:#ff6fa5;box-shadow:var(--elev-2)}
+  .cmd.primary:hover::after{color:#22060f}
+  .cmd.accent:hover{border-color:var(--mint);border-left-color:var(--mint);background:#123a44}
+  .cmd.accent:hover::after{color:var(--mint)}
+}
+.btn:active,.cmd:active{transform:translateY(1px) scale(.995)}
+button:disabled{cursor:default;opacity:.62;transform:none!important;box-shadow:none!important;
+  background:var(--surface-1);border-color:#322b52;border-left-color:#322b52}
+button:disabled b{color:#cfc9e6}
+button:disabled small{color:#a79fd0}
+#topbar .btn{font-size:.92rem;padding:.6rem .95rem;min-height:46px}
+#start .btn{padding:1.05rem 1.9rem;font-size:1.12rem}
+#start .micro{margin-top:1rem;color:#cfc9e6;text-shadow:0 1px 8px rgba(4,2,16,.9)}
+
+/* Numeração das escolhas da cena */
+.episode{counter-reset:choice}
+.episode .cmd{counter-increment:choice;grid-template-columns:2.1rem 1fr}
+.episode .cmd::before{content:counter(choice,decimal-leading-zero);grid-row:1/span 2;align-self:center;
+  font:600 .92rem var(--mono);color:rgba(93,235,220,.75)}
+.episode .cmd.primary::before{color:rgba(34,6,15,.65)}
+.episode .cmd b,.episode .cmd small{grid-column:2}
+
+/* Cena / episódio */
+#play{padding-block:1.6rem 3.2rem}
+#play>*{animation:scene-in var(--dur-2) var(--ease) backwards}
+@keyframes scene-in{from{opacity:0;transform:translateY(12px)}}
+.desk{gap:clamp(1.1rem,3.4vw,3rem)}
+.stack{gap:var(--space-3)}
+.episode p,.desk p{font-size:1.04rem;line-height:1.72;color:#d9d3ee;max-width:68ch}
+.episode .lead,.desk .lead{font-size:1.14rem;color:var(--ink)}
+.log{font:400 .94rem/1.6 var(--mono);color:#c9fff6;background:#0c2422;
+  border:1px solid rgba(93,235,220,.22);border-left:3px solid var(--mint);
+  padding:.85rem 1.05rem;clip-path:var(--cut-sm)}
+.log::before{content:"▸ ";color:var(--pink)}
+.list{padding-left:1.25rem;display:grid;gap:.5rem}
+.list li::marker{color:var(--pink)}
+
+/* Miku no implante */
+.quote{position:relative;overflow:hidden;display:flex;gap:1.05rem;align-items:flex-start;
+  padding:1.1rem 1.2rem;clip-path:var(--cut);
+  background:#1d1438;
+  border:1px solid rgba(191,156,255,.5);border-left:3px solid var(--lilac);
+  box-shadow:var(--elev-2);
+  animation:quote-in .45s .07s ease backwards}
+@keyframes quote-in{from{opacity:0;transform:translateX(16px)}}
+.quote::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(191,156,255,.05) 3px 4px)}
+.quote .avatar{width:80px;height:80px;flex:none;border-radius:50%;object-fit:cover;object-position:center 18%;
+  border:2px solid var(--lilac);
+  box-shadow:0 0 0 4px rgba(191,156,255,.16),0 0 26px rgba(168,85,247,.55);
+  animation:holo-float 5s ease-in-out infinite}
+@keyframes holo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.quote>div{position:relative;min-width:0}
+.voice{display:flex;align-items:center;gap:.7rem;margin-bottom:.45rem;
+  font:600 .78rem/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#e3ccff}
+.voice::before{display:none}
+.voice::after{content:"";width:36px;height:12px;flex:none;transform-origin:bottom;
+  background:repeating-linear-gradient(90deg,var(--mint) 0 3px,transparent 3px 7px);
+  -webkit-mask-image:linear-gradient(0deg,#000 55%,transparent 56%);
+  mask-image:linear-gradient(0deg,#000 55%,transparent 56%);
+  animation:voice-bars 1.15s ease-in-out infinite}
+@keyframes voice-bars{0%,100%{transform:scaleY(.55);opacity:.75}50%{transform:scaleY(1);opacity:1}}
+blockquote{font-size:var(--fs-md);line-height:1.58;font-weight:500;color:#f7f3ff}
+
+/* Quem fala (retrato da cena) */
+.cast{display:flex;align-items:center;gap:1rem;padding:.85rem 1rem;clip-path:var(--cut);
+  background:#1c1029;
+  border:1px solid rgba(255,82,142,.34);border-left:3px solid var(--pink)}
+.cast img{width:88px;height:88px;border-radius:50%;object-fit:cover;object-position:center 18%;
+  border:2px solid rgba(255,82,142,.75);box-shadow:0 0 22px rgba(255,82,142,.35);flex:none}
+.cast .micro{font-size:.86rem;color:#ffd3e4}
+.cast small{display:block;margin-top:.2rem;color:#bdb5da;font-size:.92rem}
+
+/* Artes e mapas com moldura HUD */
+.visual,.map{position:relative;overflow:hidden;clip-path:var(--cut);
+  border:1px solid rgba(93,235,220,.34);background:#100c24;
+  box-shadow:var(--elev-2)}
+.visual::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(93,235,220,.035) 3px 4px),
+             linear-gradient(0deg,rgba(7,6,15,.42),transparent 34%)}
+.visual::after,.map::after{content:"";position:absolute;inset:9px;z-index:3;pointer-events:none;
+  border:1px solid rgba(93,235,220,.28)}
+.visual .art-img{animation:kenburns 20s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1.03) translateX(-.6%)}to{transform:scale(1.1) translateX(.8%)}}
+.visual .micro{position:absolute;left:1rem;bottom:1rem;top:auto;z-index:4;
+  padding:.42rem .75rem;background:var(--surface-0);
+  border:1px solid rgba(93,235,220,.4);clip-path:var(--cut-sm);color:#d9fff9}
+.map text{font:600 15px var(--mono);fill:#e8e2ff;paint-order:stroke;stroke:#0d0a1e;stroke-width:5px}
+.map .spot circle{transition:stroke-width .15s ease}
+.map .spot:hover circle,.map .spot:focus-visible circle{stroke:#fff;stroke-width:4px}
+.map .pick circle{fill:var(--pink);stroke:#fff;stroke-width:2px;filter:drop-shadow(0 0 9px rgba(255,82,142,.9))}
+.map .active text{fill:var(--mint)}
+
+/* Chips, painéis, detalhes */
+.chips{gap:.5rem}
+.chips span,.chip{padding:.44rem .72rem;clip-path:var(--cut-sm);
+  border:1px solid rgba(191,156,255,.36);background:var(--surface-2);
+  font:600 .82rem/1.4 var(--mono);color:#e6defc}
+.box{background:var(--surface-1);border:1px solid var(--line);
+  clip-path:var(--cut);padding:var(--space-4);box-shadow:var(--elev-2)}
+.box.compact{padding:1.05rem}
+details{margin-top:0;background:var(--surface-1);border:1px solid var(--line);
+  border-left:3px solid var(--lilac);clip-path:var(--cut-sm);padding:0 1.15rem}
+summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;list-style:none;
+  min-height:54px;padding:.8rem 0;font:600 1.06rem var(--display);letter-spacing:.03em;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--pink);font:600 1.5rem var(--mono);flex:none}
+details[open] summary::after{content:"−"}
+.inside{padding:.2rem 0 1.2rem}
+.meter{height:10px;background:#292150;clip-path:var(--cut-sm);overflow:hidden}
+.meter i{display:block;height:100%;transition:width var(--dur-3) var(--ease);
+  background:var(--mint)}
+#chance{font:600 1.5rem var(--mono);color:var(--mint)}
+
+/* Criador de personagem */
+label.selectable{display:flex;align-items:flex-start;gap:.85rem;height:100%;padding:1.05rem;
+  clip-path:var(--cut-sm);border:1px solid var(--line);
+  background:var(--surface-2);
+  transition:border-color var(--dur-1) var(--ease),background var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+label.selectable b{font:600 1.12rem/1.25 var(--display);letter-spacing:.02em;color:var(--ink);display:block}
+label.selectable small{display:block;margin-top:.35rem;font-size:.9rem;line-height:1.48;color:#bdb5da}
+label.selectable input[type=radio]{appearance:none;-webkit-appearance:none;width:21px;height:21px;flex:none;
+  margin-top:2px;border-radius:50%;border:2px solid rgba(191,156,255,.65);background:#0c0a1c;cursor:pointer;
+  transition:background var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease)}
+label.selectable input[type=radio]:checked{border-color:var(--pink);
+  background:radial-gradient(circle,var(--pink) 0 42%,transparent 46%);
+  box-shadow:0 0 14px rgba(255,82,142,.65)}
+label.selectable:has(:checked){border-color:var(--pink);background:#2a1230;
+  box-shadow:var(--elev-2),inset 3px 0 var(--pink)}
+@media(hover:hover){label.selectable:hover{border-color:var(--lilac);transform:translateY(-2px)}}
+label:has(>input[type=text]){display:grid;gap:.5rem;font:600 .82rem var(--mono);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+input[type=text]{color:var(--ink);background:#0a0817;border:1px solid var(--line);clip-path:var(--cut-sm);
+  padding:.95rem 1.05rem;width:100%;min-height:56px;font:400 1.08rem var(--mono)}
+input[type=text]::placeholder{color:#7d76a3}
+input[type=text]:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 4px rgba(93,235,220,.16)}
+select{color:var(--ink);background:#0a0817;border:1px solid var(--line);clip-path:var(--cut-sm);
+  padding:.85rem .95rem;width:100%;min-height:54px;font:600 1.02rem var(--display);letter-spacing:.02em}
+select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 4px rgba(93,235,220,.16)}
+#attrPreview{font:600 1rem var(--mono);color:var(--mint)}
+.visual.banner{height:200px}
+
+/* Combate */
+.combathead{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.combathead h2{margin:0;color:#fff;text-shadow:0 0 22px rgba(255,82,142,.55)}
+.combathead .overline{color:var(--amber)}
+.combathead .overline::before{background:var(--amber);box-shadow:0 0 10px rgba(255,181,83,.8)}
+.track{display:flex;align-items:center;gap:.7rem;font:600 .86rem var(--mono);
+  letter-spacing:.1em;text-transform:uppercase;color:#a79fd0}
+.track .meter{flex:1 0 100%;height:13px;
+  background:repeating-linear-gradient(90deg,#2b2154 0 11px,#171233 11px 13px)}
+.track .meter.foe i{background:var(--pink)}
+.battle .cmd{min-height:88px;padding:.85rem 2.1rem .85rem .95rem}
+.battle .visual{height:224px}
+.battle .log{border-left-color:var(--pink);background:#2a0f1e;color:#ffe3ee}
+.choices2,.four{gap:.75rem}
+.shop{gap:.75rem}
+
+/* Modal: saves, ficha, opções, códex */
+dialog{width:min(94vw,680px);max-height:90dvh;padding:0;color:var(--ink);
+  border:1px solid rgba(191,156,255,.5);clip-path:var(--cut);
+  background:var(--surface-1);
+  box-shadow:var(--elev-3)}
+dialog::backdrop{background:rgba(3,2,10,.82)}
+dialog>.tools{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;padding:.85rem 1.15rem;background:var(--surface-2);
+  border-bottom:1px solid rgba(255,82,142,.4)}
+dialog h2{margin:0;font-size:1.5rem}
+#panel{padding:1.15rem;display:grid;gap:1rem}
+#panel .box.compact strong{font:600 1.14rem var(--display);letter-spacing:.03em;color:var(--ink)}
+#panel .row{display:flex;gap:.6rem;flex-wrap:wrap}
+.lore-thumb{width:62px;height:62px;border-radius:50%;object-fit:cover;object-position:center 18%;
+  float:left;margin:.15rem .9rem .4rem 0;border:2px solid rgba(191,156,255,.7);
+  box-shadow:0 0 18px rgba(168,85,247,.4)}
+#toast{position:fixed;left:50%;bottom:1.3rem;transform:translateX(-50%);z-index:30;
+  width:fit-content;max-width:92vw;pointer-events:none;
+  background:var(--mint);color:#06231f;
+  font:600 1.02rem var(--display);letter-spacing:.03em;
+  padding:.85rem 1.5rem;clip-path:var(--cut-sm);
+  box-shadow:var(--elev-2);
+  animation:toast-in .32s ease backwards}
+#toast:empty{display:none}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,14px)}}
+#storageWarning{color:#ffca7f;padding:1rem;margin-top:1rem;border:1px solid rgba(255,181,83,.5);
+  background:#241a0d;clip-path:var(--cut-sm)}
+
+/* Hero / tela inicial */
+.hook{font:700 clamp(1.55rem,3.4vw,2.1rem)/1.18 var(--display);letter-spacing:.01em;color:#fff}
+.pitch{font-size:1.06rem;line-height:1.62;color:#e3ddf7;max-width:44ch}
+#stage h1{filter:drop-shadow(0 6px 26px rgba(255,66,127,.28))}
+#stage .hero .wrap::after{content:"ネオサンパウロ · 2087";position:absolute;right:.2rem;top:50%;
+  transform:translateY(-50%);writing-mode:vertical-rl;letter-spacing:.55em;pointer-events:none;
+  font:600 .8rem var(--mono);color:rgba(93,235,220,.55);text-shadow:0 2px 12px rgba(4,2,16,.9)}
+#bookHero .hero .wrap::after{display:none}
+
+/* Caderno de design (mesmo sistema) */
+.choice{clip-path:var(--cut-sm);border:1px solid var(--line);border-left:3px solid rgba(191,156,255,.4);
+  background:var(--surface-2);padding:1rem 1.1rem;min-height:66px;
+  transition:transform var(--dur-1) var(--ease),border-color var(--dur-1) var(--ease),background var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.choice b{font:600 1.08rem var(--display);letter-spacing:.02em}
+.choice[aria-pressed=true]{border-color:var(--pink);border-left-color:var(--pink);
+  background:#2a1230;box-shadow:var(--elev-2)}
+@media(hover:hover){.choice:hover{border-color:var(--lilac);transform:translateX(3px)}}
+.scene{background:var(--surface-1);border:1px solid var(--line);
+  border-top:2px solid var(--lilac);clip-path:var(--cut);overflow:hidden}
+#followup{clip-path:var(--cut-sm);border:1px solid var(--pink);color:#ff9aba;
+  font:600 1rem var(--display);letter-spacing:.04em;text-transform:uppercase;
+  padding:.8rem 1.2rem;min-height:50px;transition:background var(--dur-1) var(--ease),transform var(--dur-1) var(--ease)}
+#followup:hover{background:#2a1230}
+.grid article{border-top:2px solid rgba(255,82,142,.42);padding-top:1.05rem}
+.review{clip-path:var(--cut);border:1px solid rgba(191,156,255,.45);
+  background:#1d1438;padding:var(--space-5)}
+nav a{font:600 .92rem var(--display);letter-spacing:.06em;text-transform:uppercase}
+.controls label{gap:.65rem;min-height:50px;color:#d9d3ee}
+.controls input[type=checkbox]{accent-color:var(--mint);width:21px;height:21px}
+
+/* Entrada escalonada das opções */
+.episode .cmd,.choices2>.cmd{animation:rise var(--dur-2) var(--ease) backwards}
+.episode .cmd:nth-of-type(2),.choices2>.cmd:nth-of-type(2){animation-delay:.05s}
+.episode .cmd:nth-of-type(3),.choices2>.cmd:nth-of-type(3){animation-delay:.1s}
+.episode .cmd:nth-of-type(4),.choices2>.cmd:nth-of-type(4){animation-delay:.15s}
+.episode .cmd:nth-of-type(5),.choices2>.cmd:nth-of-type(5){animation-delay:.2s}
+.episode .cmd:nth-of-type(6),.choices2>.cmd:nth-of-type(6){animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* Celular */
+@media(max-width:720px){
+  #play{padding-top:1.15rem}
+  .hud{--hud-pad:.6rem}
+  .hud .stat{flex:1 1 30%;min-width:0;padding:.48rem var(--hud-pad) .72rem}
+  .hud .stat:nth-child(4),.hud .stat:nth-child(7){border-left:0;padding-left:0}
+  .hud .stat:nth-child(4)::after{left:0}
+  .hud .stat:nth-child(4) i{left:0;width:calc((100% - var(--hud-pad))*var(--v,0))}
+  .hud .stat strong,.hud .stat em{font-size:1.04rem}
+  .quote{padding:1rem;gap:.85rem}
+  .quote .avatar{width:62px;height:62px}
+  blockquote{font-size:1.04rem}
+  .cast img{width:70px;height:70px}
+  .cmd{min-height:64px;padding:.95rem 2.3rem .95rem 1rem}
+  .battle .cmd{min-height:84px}
+  .battle .visual{height:150px}
+  .visual.banner{height:158px}
+  #stage .hero .wrap::after{display:none}
+  .hero img.sky{object-position:center 58%}
+  #stage .hero::after{background:linear-gradient(0deg,rgba(7,6,15,.97) 0%,rgba(7,6,15,.78) 30%,rgba(7,6,15,.28) 55%,transparent 78%)}
+  #start .row{gap:.6rem}
+  #start .btn{flex:1 1 44%;padding:1rem .8rem}
+  dialog{width:96vw}
+  #panel{padding:1rem}
+}
+@media(max-width:600px){.hud .stat.opt{display:none}}
+@media(max-width:390px){
+  .cmd b{font-size:1.03rem}
+  .episode .cmd{grid-template-columns:1.8rem 1fr}
+  #topbar .btn{padding:.55rem .7rem;font-size:.86rem}
+}
+
+/* Movimento reduzido: opção do jogo e do sistema */
+body.quiet *,body.quiet *::before,body.quiet *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{*{clip-path:none!important;animation:none!important}body::before{display:none}}
 </style>
 </head>
 <body id="inicio">
@@ -749,7 +1164,7 @@ function mostrarRota(rota) {
   const origem = reparou ? "teo" : rota;
   for (const botao of botoes) botao.setAttribute("aria-pressed", String(botao.dataset.route === origem));
   porId("miku").textContent = c.fala;
-  porId("smile").setAttribute("d", c.boca);
+  porId("smile")?.setAttribute("d", c.boca);
   porId("effects").textContent = c.efeitos;
   porId("now").lastChild.textContent = " · " + c.agora;
   porId("later").lastChild.textContent = " · " + c.depois;
@@ -872,10 +1287,13 @@ const heading = (label,title)=>`<div><div class="overline">${label}</div><h2>${t
 const cols = (a,b,cls="")=>`<div class="desk ${cls}"><div class="stack">${a}</div><div class="stack">${b}</div></div>`;
 const cards = (...items)=>`<div class="choices2">${items.join("")}</div>`;
 const time = s=>[Math.floor((s.clock+1260)/60)%24,s.clock%60].map(v=>String(v).padStart(2,"0")).join("∶");
-const face = document.querySelector("#book .avatar").outerHTML
- .replaceAll("hair","mikuHair").replace('id="eyes"','').replace('id="smile"','');
+// Artes reais fornecidas pelo Space (retratos, fundos e CGs da Miku).
+const ART = window.__KAGAMI_ART__ || {};
+const artImg = (key,alt="")=>ART[key]?`<img class="art-img" src="${ART[key]}" alt="${alt}" loading="lazy" decoding="async">`:"";
+const visual = (key,title="")=>`<div class="visual">${artImg(key,title)}${title?tag(title):""}</div>`;
 function miku(line,bright=true) {
-  const portrait=bright?face.replace("M40 69Q45 66 50 69","M40 67Q45 72 50 67"):face;
+  const src=ART[bright?"p-miku":"p-miku-tensa"]||ART["p-miku"]||"";
+  const portrait=src?`<img class="avatar" src="${src}" alt="Miku" loading="lazy" decoding="async">`:"";
   return `<div class="quote">${portrait}<div><div class="voice overline">Miku ミク · Implante</div><blockquote>“${line}”</blockquote></div></div>`;
 }
 
@@ -1104,6 +1522,7 @@ function chooseAttr(idx,key) {
 function creator() {
   const d=draft, s=fresh(d);
   if(!d.step) return `<div class="stack">
+    <div class="visual banner">${artImg("bg-liberdade","Liberdade chuvosa, Neo-São Paulo 2087")}${tag("Liberdade · 2087")}</div>
     ${heading("Identidade · 01 / 02","Quem entra na rede?")}
     <label>Nome <input type="text" id="runner" maxlength="24" autocomplete="off" value="${safe(d.name)}" placeholder="Runner"></label>
     ${tag(d.plus?"Novo Jogo+ · Talentos herdados no arquétipo original":"Arquétipo")}
@@ -1175,29 +1594,16 @@ function city() {
     miku(g.ch?cityVoice():g.flags.done?"Podemos passar pela banca mais uma vez. Queria ver a Sora antes de voltar pra casa.":g.flags.life_periferia?"Você já entregou por aqui. O atalho dos mototáxis ainda está lá.":"Toca num ponto do mapa. A linha verde liga o bar ao mercado. Eu reconheceria essa esquina até sem sinal."));
 }
 function art(kind) {
-  const net=["network","lacre","porta","cao","mandibula","espera"].includes(kind),foe=kind==="street";
-  const title=["cao","mandibula","espera"].includes(kind)?"Rede · "+foeName({kind}):net?"Rede · Perímetro":foe?"Rua · Cobrança":kind==="bar"?"Liberdade · 酒場":"Mercado · 闇市";
-  const stalls=Array.from({length:15},(_,i)=>`<path d="M${i*40} 25h37l6 54-6 9h-35l-6-9z" fill="${i%2?"#462052":"#702451"}"/><path d="M${i*40} 92v108" stroke="#9a4178" stroke-dasharray="3 5" stroke-width="4"/>`).join("");
-  const buildings=`${stalls}<path d="M0 15H600M0 90H600" stroke="#ff396d" stroke-width="5"/>
-    <path d="M0 200H600V270H0" fill="#100e21"/><path d="M0 201H600M0 225H600" stroke="#32c9dd" stroke-width="3"/>
-    ${[60,170,430,540].map(x=>`<g transform="translate(${x} 136)"><ellipse rx="23" ry="34" fill="#fa3975"/><path d="M-14-34H14M-14 34H14M0-34V-48" stroke="#250f30" stroke-width="6"/><path d="M-21-12H21M-23 0H23M-21 12H21" stroke="#9e285f" stroke-width="3"/></g>`).join("")}`;
-  const eye=`<g fill="none" stroke="#704fb2" stroke-width="1.5">
-    ${Array.from({length:15},(_,i)=>`<path d="M300 124 0 ${i*22-30}M300 124 600 ${i*22-30}"/>`).join("")}
-    <path d="M0 218H600M0 32H600"/><circle cx="300" cy="126" r="105" stroke-dasharray="35 5" stroke="#ff4788" stroke-width="4"/>
-    <circle cx="300" cy="126" r="91" stroke="#76fafa" stroke-dasharray="4 7" stroke-width="8"/>
-    <path d="M109 126Q300-18 491 126Q300 270 109 126Z" fill="#130d29" stroke="#ff6798" stroke-width="5"/>
-    <circle cx="300" cy="126" r="60" fill="#fb4f86" stroke="none"/><path d="M300 74 337 126 300 178 263 126Z" fill="#1e1436"/>
-    <circle cx="300" cy="126" r="16" fill="#b6fff3" stroke="none"/></g>`;
-  const mask=`<path d="M139 253 159 185 235 146 219 88 250 19 350 19 381 88 365 146 441 185 461 253Z" fill="#121026" stroke="#864486" stroke-width="5"/>
-    <path d="M238 87 266 42H334L362 87 348 153 318 181H282L252 153Z" fill="#2e2242" stroke="#c484dd" stroke-width="4"/>
-    <path d="M237 81 300 103 363 81 352 118 300 135 248 118Z" fill="#110b1a"/>
-    <path d="M248 96 300 113 352 96" stroke="#ff4e74" stroke-width="7" fill="none"/>
-    <path d="M265 146 300 157 335 146M176 186 253 222M424 186 347 222" stroke="#48e8d9" stroke-width="5" fill="none"/>`;
-  const sign=`<rect x="222" y="37" width="156" height="146" fill="#190c29" stroke="#ff6292" stroke-width="4"/>
-    <text x="300" y="132" text-anchor="middle" font-size="59" font-weight="900" fill="#ffc9e4">${kind==="bar"?"赤灯":"闇市"}</text>`;
-  const lock=`<path d="M231 118V86a69 69 0 1 1 138 0v34" fill="none" stroke="#f3a25d" stroke-width="21"/><path d="M178 104H422L390 228H210Z" fill="#432052" stroke="#ff7d77" stroke-width="6"/><circle cx="300" cy="154" r="22" fill="#ffc186"/><path d="M300 168v38" stroke="#ffc186" stroke-width="12"/>`;
-  const sound=Array.from({length:39},(_,i)=>{const h=20+Math.abs(Math.sin(i*.4)*Math.cos(i*.2))*185;return `<rect x="${62+12*i}" y="${125-h/2}" width="7" height="${h}" fill="${i%2?"#ff639a":"#6de7ff"}"/>`;}).join("");
-  return `<div class="visual"><svg aria-hidden="true" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice"><rect width="600" height="250" fill="#170e31"/>${["cao","mandibula","espera"].includes(kind)?bossArt(kind):kind==="lacre"?lock:kind==="porta"?sound:net?eye:buildings+(foe?mask:sign)}</svg>${tag(title)}</div>`;
+  const scenes={
+    bar:["bg-bar","Liberdade · 酒場"],market:["bg-mercado","Mercado · 闇市"],
+    street:["bg-liberdade","Rua · Cobrança"],network:["bg-rede","Rede · Perímetro"],
+    lacre:["bg-rede","Rede · O Lacre"],porta:["bg-rede","Rede · Porta-Voz"],
+    cao:["bg-rede","Rede · Cão de Rastro"],mandibula:["bg-rede","Rede · Mandíbula"],
+    espera:["bg-rede","Rede · O Que Espera"]};
+  const [key,title]=scenes[kind]||scenes.network;
+  const overlay=["cao","mandibula","espera"].includes(kind)
+    ?`<svg class="art-overlay" aria-hidden="true" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice">${bossArt(kind)}</svg>`:"";
+  return `<div class="visual">${artImg(key,title)}${overlay}${tag(title)}</div>`;
 }
 
 // 6. Missões e testes. A prévia, a rolagem e a Sorte usam os mesmos modificadores.
@@ -1600,7 +2006,7 @@ function scene(){
       act("logs:sign","Assinar a invasão","5 min · Rastro +10 · Rua +2 · Estilo +"+(has("origami-prog")?4:3))+
       act("test:logs","Apagar os registros",check("logs").preview+"<br>25 min · Rastro −25 ou −10.","accent")+
       act("logs:teo","Usar a assinatura de Téo","15 min · Rastro −20 · Humanidade −10 · Rua −1 · Confiança −1"));
-    case "end":return cols(heading("Jornal da rua · 新聞",f.assinatura_falsa?"Entregador desaparece na Liberdade":f.assinou_obra?"Uma assinatura vira grafite":f.logs_apagados?"Torre nega falha na segurança":"Cão da Kagami solto no metrô")+
+    case "end":return cols(visual("cg-amanhecer","Liberdade · Amanhecer")+heading("Jornal da rua · 新聞",f.assinatura_falsa?"Entregador desaparece na Liberdade":f.assinou_obra?"Uma assinatura vira grafite":f.logs_apagados?"Torre nega falha na segurança":"Cão da Kagami solto no metrô")+
       `<p>${f.assinatura_falsa?"Quando a equipe da Kagami apareceu, a mãe de Téo ainda tentava descobrir onde o filho estava.":f.assinou_obra?"A tinta ainda estava fresca quando a comandante Reika fotografou o mural.":"A auditoria da madrugada procura vinte e cinco minutos que sumiram dos servidores."}</p>
       <p>${f.lostCargo?"Sora baixou a cortina mais cedo. A caixa vazia ficou no chão.":f.sideOK?"A loja da Sora virou ponto de apoio para quem perdeu o último trem.":"A menina do remédio atravessou o corredor sem pagar pedágio."}</p>`+
       chips("Nível "+g.level,g.xp+" XP",g.credits+"¢","Rastro "+g.trace,"Dívida "+g.debt+"¢"),
@@ -1622,9 +2028,14 @@ function render(stay=false) {
   const saved=home?readSlot("auto"):null;
   const headline=playing?btn("sheet","Ficha"+(g.level>g.talents.length+1?" +":""))+btn("saves","Salvos"):home?btn("saves","Salvos")+btn("book","Caderno"):"";
   $("topbar").innerHTML=`<div class="wrap tools"><div class="word">KAGAMI <i>鏡</i></div><div class="row">${headline}${btn("settings","Opções")}${home?btn("about","Sobre"):btn("home","Início")}</div></div>`+
-    (playing?`<div class="wrap hud"><span class="name">${safe(g.name)} · Nv. ${g.level}</span>
-      <span>Integridade <strong>${g.hp}/${g.maxHp}</strong></span><span>Rastro <em>${g.trace}%</em></span>
-      <span>${g.credits}¢</span><span>${time(g)}</span><span>${["Visitante","Usuário","Admin","Root"][g.privilege]}</span>${g.ch?"<span>Cap. "+g.ch+"</span>":""}</div>`:"");
+    (playing?`<div class="wrap hud"><span class="stat who"><small>${safe(g.name)}</small><strong>Nv. ${g.level}</strong></span>
+      <span class="stat hp${g.hp<=4?" danger":""}"><small>Integridade</small><strong>${g.hp}/${g.maxHp}</strong><i style="--v:${(g.hp/g.maxHp).toFixed(3)}"></i></span>
+      <span class="stat trace${g.trace>=75?" danger":""}"><small>Rastro · ICE</small><em>${g.trace}%</em><i style="--v:${(limit(g.trace,0,100)/100).toFixed(3)}"></i></span>
+      <span class="stat hum${g.humanity<=35?" danger":""}"><small>Humanidade</small><strong>${g.humanity}</strong><i style="--v:${(limit(g.humanity,0,100)/100).toFixed(3)}"></i></span>
+      <span class="stat"><small>Créditos</small><strong>${g.credits}¢</strong></span>
+      <span class="stat opt"><small>Hora</small><strong>${time(g)}</strong></span>
+      <span class="stat opt"><small>Privilégio</small><strong>${["Visitante","Usuário","Admin","Root"][g.privilege]}</strong></span>
+      ${g.ch?`<span class="stat"><small>Capítulo</small><strong>${g.ch}</strong></span>`:""}</div>`:"");
   if(home){
     $("start").innerHTML=`<div class="row">${saved?btn("load:auto","Continuar →","primary"):""}${btn("new","Nova partida",saved?"":"primary")}${legacy()?btn("plus","Novo Jogo+","accent"):""}</div>
       ${saved?tag(safe(saved.name)+" · Nível "+saved.level+" · "+time(saved)):saved===false?tag("Partida incompatível · Consulte Salvos"):""}`;
@@ -2245,7 +2656,7 @@ function openLore(){
     `<p class="brief">Equipe · Miku ${members().map(m=>" · "+m).join("")}</p>`+
     tag("Pistas de missão")+
     `<ul class="list">${["O recibo prevê o seu futuro.",f.sabe_aiko&&"Aiko Tanaka cuida do arquivo. Seu nome abre uma fala na entrevista.",f.voz_aiko&&"A mãe de Aiko usava o sobrenome Sato.",f.prova_614&&"O apartamento 614 tem dezenove moradores.",f.ordem_descarte&&"Você guardou uma ordem de descarte assinada.",f.prova_teo&&"Sora guarda uma mensagem de Téo para amanhã."].filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`+
-    entries.map(i=>`<details><summary>${safe(i.title)}</summary><p class="inside">${safe(i.text)}</p></details>`).join(""));
+    entries.map(i=>`<details><summary>${safe(i.title)}</summary><p class="inside">${ART["p-"+i.id]?`<img class="lore-thumb" src="${ART["p-"+i.id]}" alt="" loading="lazy" decoding="async">`:""}${safe(i.text)}</p></details>`).join(""));
 }
 function enter(id){
   if(id.startsWith("#")){openSector(+id.slice(1));return;}
@@ -2407,33 +2818,18 @@ function completeTrial(){
   applyStory(c,passed(t));
 }
 function localArt(place) {
-  if(place===bar||place.includes("Banca"))return art(place===bar?"bar":"market");
-  const inside=place===room||place.includes("Apartamento");
-  const hospital=place===clinic||place.includes("clínica");
-  const high=place.includes("torre")||place.includes("Torre")||place.includes("andar");
-  const neon=hospital?"#6dfbd9":high?"#ff598c":"#c090ff";
-  const windows=Array.from({length:21},(_,i)=>{
-    const h=50+(i*i*17+i*47)%145;
-    return `<path d="M${i*30} 230v-${h}h27v${h}" fill="#141123" stroke="#503269"/>
-      <path d="M${i*30+8} 221v-${h-14}m11 0v${h-14}" stroke="${i%3===0?"#f156a4":"#6396bc"}" stroke-width="5" stroke-opacity=".6" stroke-dasharray="3 9"/>`;
-  }).join("");
-  const foreground=inside?`<path d="M0 0H600V250H0ZM56 20V195H545V20Z" fill-rule="evenodd" fill="#141021"/>
-    <path d="M210 0V200M400 0V200M0 183H600" stroke="#0d0b1b" stroke-width="10"/>
-    <ellipse cx="300" cy="215" rx="178" ry="28" fill="#3a244c" stroke="${neon}" stroke-width="2"/>
-    <path d="M224 164h42l-6 46h-31ZM325 180h28l-4 26h-21Z" fill="#221c3d" stroke="#ff86b8" stroke-width="3"/>
-    <path d="M247 153q-18-15 0-31t0-28M338 164q-12-13 0-26" stroke="#e7c1fa" fill="none" stroke-width="3"/>`:
-    hospital?`<path d="M0 14H600V225H0Z" fill="#102335"/><path d="M0 0 209 47H395L600 0M0 250 209 182H395L600 250M208 48V182M396 48V182" fill="none" stroke="#3b8796" stroke-width="3"/>
-      <path d="M236 60H365V182H236ZM300 60V182" fill="#1e4256" stroke="${neon}" stroke-width="3"/>
-      <path d="M274 111h52M300 85v52" stroke="${neon}" stroke-width="14"/>
-      <path d="M10 124H60L72 99 87 162 103 66 119 123H178M426 127h57l15-17 13 47 19-68 12 38h53" stroke="${neon}" stroke-width="4" fill="none"/>`:
-    high?`<path d="M210 250V48L300 7 390 48V250Z" fill="#180f2a" stroke="${neon}" stroke-width="4"/>
-      <path d="M300 40 369 106 300 172 231 106ZM300 76 335 106 300 136 265 106Z" fill="none" stroke="${neon}" stroke-width="6"/>
-      <text x="300" y="224" text-anchor="middle" fill="${neon}" font-size="48">鏡</text>`:
-    `<path d="M0 90Q350 227 600 6M0 100Q326 219 600 27" fill="none" stroke="#0b0a16" stroke-width="7"/>
-      <path d="M0 241 600 119M0 251 600 129" stroke="#ff6b9e" stroke-width="4"/>
-      <path d="M138 182q66-101 132-22l-66 12 11 57" fill="#642855" stroke="${neon}" stroke-width="4"/>`;
-  return `<div class="visual"><svg viewBox="0 0 600 250" aria-hidden="true"><rect width="600" height="250" fill="#31184d"/><circle cx="417" cy="88" r="72" fill="${neon}" opacity=".85"/>${windows}${foreground}</svg></div>`;
+  const p=String(place||"").toLowerCase();
+  const key=p.includes("lanterna")||p.includes("bar")||p.includes("café")||p.includes("cafe")?"bg-bar"
+    :p.includes("banca")||p.includes("mercado")||p.includes("beco")?"bg-mercado"
+    :p.includes("clínica")||p.includes("clinica")?"bg-clinica"
+    :p.includes("cápsula")||p.includes("capsula")||p.includes("apartamento")?"bg-capsula"
+    :p.includes("saguão")||p.includes("saguao")||p.includes("lobby")?"bg-lobby"
+    :p.includes("torre")||p.includes("andar")||p.includes("executivo")?"bg-torre"
+    :p.includes("rede")||p.includes("servidor")||p.includes("terminal")||p.includes("núcleo")||p.includes("nucleo")||p.includes("dmz")||p.includes("cofre")||p.includes("perímetro")?"bg-rede"
+    :"bg-liberdade";
+  return visual(key,place);
 }
+
 function episodeUI(){
   const n=story[g.node];
   const line=t=>safe(t.replaceAll("{name}",g.name));
@@ -2907,46 +3303,26 @@ document.addEventListener("pointermove",e=>{
   if(screen==="home"&&!settings.quiet&&e.pointerType==="mouse")$("hero").style.setProperty("--drift",(e.clientX/innerWidth-.5)*10+"px");
 });
 
-// Retratos vetoriais. As cores, a silhueta e os acessórios distinguem cada personagem.
+// Retratos e CGs reais. A identidade de cada personagem vem das artes da Miku.
 function portrait(n){
-  const id=n.portrait||({clinica:"hana",escada:"cida",radio5:"teo",mae5:"teo",porto:"bento",templo:"espelhada",aiko:"aiko",sala_reika:"reika",quartel:"reika",plantao8:"aiko",visita8:"aiko",yuna_bar:"yuna",copo:"yuna",moto:"cida",canhoto:"kenji",banca:"sora",gravador:"yuna",retaguarda:"reika",volta:"yuna"})[g.node];
-  const colors={
-    reika:["#24223b","#f4c0a9","#ff4176","Reika Mori"],aiko:["#603044","#ffceb9","#fabb79","Aiko Tanaka"],
-    yuna:["#e0dbfc","#bc806c","#ffca51","Yuna"],kenji:["#acb4c6","#b07c66","#ff9c75","Kenji"],
-    sora:["#007a89","#cd8266","#71fff4","Sora"],hana:["#f1efe0","#ac6d59","#64f8de","Dra. Hana"],
-    cida:["#ddddec","#925041","#faca64","Cida"],teo:["#251b31","#b56750","#ffb65c","Téo"],
-    bento:["#474358","#8e593f","#72cbeb","Bento"],espelho:["#201432","#bb7ce8","#91eefd","Espelho"]};
-  if(id==="espelhada")return '<div class="cast mirror">'+face+'<b>A Espelhada</b></div>';
-  if(!colors[id])return "";
-  const [h,s,a,name]=colors[id], calm=(g.approval[id]||0)>0||n.ending==="rua";
-  const short=["kenji","teo","bento"].includes(id),glasses=["aiko","kenji"].includes(id);
-  const extra=glasses?'<path d="M25 46h20v12H25ZM55 46h20v12H55ZM45 49h10" stroke="#392544" stroke-width="3" fill="none"/>':
-    id==="yuna"?'<circle cx="64" cy="51" r="9" fill="#291f35" stroke="#ffd477"/><path d="M64 44v7l5 3" stroke="#ffd477" fill="none"/>':
-    id==="reika"?'<path d="M59 67 78 55M68 68 78 62" stroke="#ff3066" stroke-width="3"/>':
-    id==="teo"?'<path d="M12 43Q15 0 51 7Q85 8 89 43H80L76 78H24L20 43Z" stroke="#f57942" fill="none" stroke-width="7"/>':
-    id==="hana"?'<path d="M50 34v-16M42 26h16" stroke="#1e8c8b" stroke-width="5"/>':"";
-  return `<div class="cast"><svg viewBox="0 0 100 100" aria-hidden="true">
-    <circle cx="50" cy="50" r="49" fill="#28233f" stroke="${a}"/>
-    <path d="M15 75Q-1 8 50 7Q96 8 85 78L66 83 30 82Z" fill="${h}"/>
-    <path d="M9 99 26 80 42 73H58L76 80 91 99" fill="#292040" stroke="${a}" stroke-width="3"/>
-    <path d="M22 35Q23 76 50 82Q77 76 78 35" fill="${s}"/>
-    <path d="M20 50Q12 8 51 10Q90 10 79 56L66 32 52 44 53 30Q41 44 20 50" fill="${h}"/>
-    <path d="M30 49l11 2m18 0 11-2" stroke="#25152c" stroke-width="4"/>
-    <path d="M36 51v5M64 51v5M44 68Q50 ${calm?74:66} 56 68" fill="none" stroke="#452441" stroke-width="3"/>
-    <path d="M48 54l-3 7h5" stroke="#8d494a" fill="none"/>
-    ${short?'<path d="M17 68V39Q12 6 50 9T83 44V67" stroke="#151026" stroke-width="7" fill="none"/>':""}
-    ${extra}</svg><div>${tag(name)}<small>${safe(n.location)}</small></div></div>`;
+  const byNode={clinica:"hana",escada:"cida",radio5:"teo",mae5:"teo",porto:"bento",templo:"espelhada",aiko:"aiko",sala_reika:"reika",quartel:"reika",plantao8:"aiko",visita8:"aiko",yuna_bar:"yuna",copo:"yuna",moto:"cida",canhoto:"kenji",banca:"sora",gravador:"yuna",retaguarda:"reika",volta:"yuna"};
+  const bySpeaker={"Miku":"miku","Miku-0":"miku","A Espelhada":"espelhada","O Espelho":"espelho","Comandante Reika Mori":"reika","Yuna, a fixer":"yuna","Velho Kenji":"kenji","Dra. Hana, ripperdoc":"hana","Sora, a vendedora":"sora","Aiko Tanaka":"aiko"};
+  const id=n.portrait||byNode[g.node]||bySpeaker[n.speaker];
+  const names={miku:"Miku",espelhada:"A Espelhada",espelho:"O Espelho",reika:"Reika Mori",aiko:"Aiko Tanaka",yuna:"Yuna",kenji:"Kenji",sora:"Sora",hana:"Dra. Hana",cida:"Cida",teo:"Téo",bento:"Bento"};
+  if(!id||!names[id])return "";
+  const key=id==="espelho"?"cg-espelhada":"p-"+id;
+  if(!ART[key])return "";
+  return `<div class="cast"><img src="${ART[key]}" alt="${names[id]}" loading="lazy" decoding="async"><div>${tag(names[id])}<small>${safe(n.location)}</small></div></div>`;
 }
 function illustration(n){
-  if(!n.cg&&!n.ending&&g.node!=="espelho"&&g.node!=="templo")return localArt(n.location);
-  const col=n.ending?"#ff9975":n.cg==="cg-cofre"?"#ff386f":"#94fff8";
-  return `<div class="visual"><svg viewBox="0 0 600 250" aria-hidden="true"><rect width="600" height="250" fill="#1a1236"/>
-   ${Array.from({length:22},(_,i)=>`<circle cx="300" cy="119" r="${50+i*10}" stroke="${col}" fill="none" opacity="${.8-i*.032}" stroke-dasharray="90 12"/>`).join("")}
-   <path d="M300 14 405 119 300 224 195 119Z" fill="#101027" stroke="${col}" stroke-width="3"/>
-   <text x="300" y="148" font-size="84" text-anchor="middle" fill="${col}">鏡</text>
-   <path d="M0 222 600 207V250H0" fill="#090919"/>
-   ${[165,435].map((x,i)=>`<g transform="translate(${x} 189)" fill="#0c0919" stroke="${col}" stroke-width="2"><circle cy="-32" r="16"/><path d="M-30 35 -23-10Q0-30 23-10L30 35"/>${i?'<path d="M9-42Q37-61 38-18L18-36Z"/>':""}</g>`).join("")}
-   </svg></div>`;
+  const endings={fusao:"cg-fusao",fuga:"cg-amanhecer",rua:"cg-amanhecer",libertacao:"cg-amanhecer",espelhada:"cg-espelhada",vidro:"cg-espelhada",flatline:"cg-fuga",rastreado:"cg-fuga"};
+  const bgs={bar:"bg-bar",liberdade:"bg-liberdade",clinica:"bg-clinica",mercado:"bg-mercado",lobby:"bg-lobby",rede:"bg-rede",torre:"bg-torre",miku:"cg-espelhada",chave:"cg-chave"};
+  let key="";
+  if(n.ending)key=endings[n.ending]||"cg-cofre";
+  else if(n.cg)key=n.cg==="chave"?"cg-chave":n.cg;
+  else if(n.bg)key=bgs[n.bg]||n.bg;
+  if(key&&ART[key])return visual(key,n.location);
+  return localArt(n.location);
 }
 
 function bossArt(kind){
