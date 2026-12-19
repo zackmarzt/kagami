@@ -879,7 +879,18 @@ body.quiet .layer-weather{opacity:.14!important}
 .miku-bubble .voice::after{display:none}
 .miku-bubble p{font-size:.9rem;line-height:1.45;color:#f7f3ff;max-width:none}
 .miku-bubble.tense{border-color:rgba(255,82,142,.7);border-left-color:var(--pink)}
-@media(max-width:560px){.miku-bubble{max-width:57%}.miku-bubble p{font-size:.84rem}}
+@media(max-width:560px){.miku-bubble{max-width:62%}.miku-bubble p{font-size:.86rem;line-height:1.42}}
+/* Fase 3: presença ambiente, silêncio-alarme e entrada da fala.
+   Animação só de transform/opacity; body.quiet e reduced-motion já
+   desligam tudo pelas regras globais. */
+.miku-bubble.ambient{opacity:.84}
+.miku-bubble.ambient p{font-size:.84rem;color:#ddd2ff}
+.miku-bubble.silent{border-color:rgba(255,42,77,.85);border-left-color:#ff2a4d;background:rgba(40,10,24,.94)}
+.miku-bubble.silent p{font-size:1.3rem;line-height:1;letter-spacing:.35em;color:#ff8fab}
+.miku-bubble.bark-in{animation:bark-in .34s var(--ease) both}
+@keyframes bark-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.miku-bubble.end-bark{top:.8rem;left:.8rem;z-index:8;max-width:min(74%,430px)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* Raio de dados / efeitos de turno */
 .beam{position:absolute;z-index:4;left:31%;right:27%;top:44%;height:6px;opacity:0;pointer-events:none;
@@ -1695,7 +1706,8 @@ function fresh(d) {
     hp:base,maxHp:base,credits:a.credits,trace:0,humanity:60,rep:{rua:0,fixer:0,corpo:0},
     style:0,luck:2,level:1,xp:0,clock:0,mikuTrust:1,privilege:0,debt:0,hunter:0,
     programs:[...starters[a.id]],loadout:[...starters[a.id]],deckMu:6,inventory:[a.item],lifepath:{...d.answers},
-    flags:{},talents:[],training:d.training,journal:[],scene:"intro",battle:null,roll:null,report:null};
+    flags:{},talents:[],training:d.training,journal:[],scene:"intro",battle:null,roll:null,report:null,
+    mikuMemory:defaultMemory()};
   for(const id of d.points) s.attrs[id]++;
   if(s.origin==="liberdade") s.rep.rua++;
   if(s.origin==="excorpo") {s.attrs.sangueFrio++;s.trace=10;}
@@ -1777,6 +1789,10 @@ function restore(value) {
         s.battle&&s.scene!=="battle" || s.battle&&f[s.battle.kind] ||
         s.battle&&s.battle.turn<1 || s.hp<1 || s.maxHp<s.hp || s.level<1 || s.deckMu<mu(s) || !validArc(s))
       throw Error("Partida incompleta ou danificada.");
+    // Fase 3: memória de conduta é campo opcional do v4 — save antigo
+    // sem o campo ganha o padrão; campo danificado é saneado, nunca
+    // derruba a partida nem apaga progresso.
+    s.mikuMemory=normalizeMemory(s.mikuMemory);
     return s;
   }
   if(![1,2,3].includes(s.version)||!s.attrs||typeof s.node!=="string") throw Error("Versão incompatível.");
@@ -2172,12 +2188,269 @@ function enemyTurn(b,blind,guard,lines,move){
   }
   b.turn++;
 }
+// Fase 3 (2026-12-18): Miku parceira, não caixa de dicas. Barks com
+// gatilho real do combate, cooldown e sem repetição na mesma luta;
+// memória de conduta entre lutas em g.mikuMemory (campo opcional do
+// save v4). Ela comenta o que o runner fez, com opinião própria —
+// nunca instrui. O silêncio dela em integridade crítica é o alarme.
+// Nenhuma regra, dano ou texto de história muda aqui.
+function defaultMemory(){return {fights:0,wins:0,runs:0,bargains:0,hacks:0,rescues:0,closeWins:0,
+  acts:{blade:0,pulse:0,skill:0,cover:0,miku:0,gel:0},assists:0,switches:0,seen:{},said:[]};}
+function normalizeMemory(v){
+  const m=defaultMemory(); if(!v||typeof v!=="object")return m;
+  for(const k of ["fights","wins","runs","bargains","hacks","rescues","closeWins","assists","switches"])
+    if(Number.isSafeInteger(v[k])&&v[k]>=0)m[k]=Math.min(v[k],9999);
+  if(v.acts&&typeof v.acts==="object")for(const k of Object.keys(m.acts))
+    if(Number.isSafeInteger(v.acts[k])&&v.acts[k]>=0)m.acts[k]=Math.min(v.acts[k],9999);
+  if(v.seen&&typeof v.seen==="object")for(const k of ["street","network","lacre","porta","cao","mandibula","espera"])
+    if(Number.isSafeInteger(v.seen[k])&&v.seen[k]>=0)m.seen[k]=Math.min(v.seen[k],999);
+  if(Array.isArray(v.said))m.said=v.said.filter(x=>typeof x==="string"&&x.length<=40).slice(-16);
+  return m;
+}
+const memory=()=>g.mikuMemory||(g.mikuMemory=defaultMemory());
+const BARK_OPEN={
+  street:["Pedágio com drone e máscara de cerâmica. A rua aprendeu a cobrar igual a corpo — isso me entristece mais do que me assusta.",
+    "Ele tá cobrando de quem vem buscar remédio. Eu ouvi a menina contando as moedas duas vezes.",
+    "A chuva tá apagando o neon e ele continua aqui, cobrando. Tem gente que vira pedágio sem perceber."],
+  network:["O Vigia de Vidro. Ele não pisca, parceiro — e eu odeio ser a única coisa aqui que sabe piscar.",
+    "Essa lente já viu muita gente. Eu queria saber se ela lembra de algum rosto, ou só de padrões.",
+    "O perímetro cheira a vidro quente. Fica perto da minha voz."],
+  lacre:["O Lacre cobra juros de memória. Eu guardo as tuas de graça — e ainda acho pouco.",
+    "Um cadeado que fatura. A Kagami inventou um jeito de prender até o passado.",
+    "Ele conta o que você lembra como se fosse dívida. Eu conto como se fosse casa."],
+  porta:["O Porta-Voz fala com a voz dos outros. Eu reconheço esse truque — e não gosto de reconhecer.",
+    "Cada eco dele já foi uma pessoa de verdade. Isso aqui é um cemitério com alto-falante.",
+    "Ele imita até o meu silêncio. Esse, eu não empresto pra ninguém."],
+  cao:["O Cão farejou meu canal. Ele não quer você, quer o caminho que você faz até mim.",
+    "Ele repete teu nome entre logins. Eu repito também, mas por outro motivo.",
+    "Rastro pra ele é perfume. Pra mim, é o mapa de onde você esteve — eu guardo os dois."],
+  mandibula:["Black ICE. Dentes de verdade, parceiro. Eu sinto o cabo vibrar daqui.",
+    "A Mandíbula não expulsa ninguém. Ela fica com um pedaço. Eu não vou deixar ela ficar com você.",
+    "Isso aqui foi feito pra machucar quem pensa. Eu penso o tempo todo — fica entre mim e ela."],
+  espera:["O Que Espera aprendeu teu ritmo. Eu também aprendi — a diferença é o porquê.",
+    "Ele tá repetindo teu último gesto como quem decora uma música. Eu conheço a letra inteira.",
+    "Um olho só, e ele enxerga você inteiro. Eu enxergo também. Não é a mesma coisa."]};
+const BARK_AGAIN=["{foe} de novo. A gente já se conhece — eu lembro de como foi da outra vez.",
+  "Outra vez {foe}. Ele finge que é a primeira. Eu não finjo.",
+  "{foe}, de novo. A cidade recicla os monstros; eu reciclo a coragem."];
+const BARK_AMBIENT=["Tô aqui. Ouvindo tua respiração entre um turno e outro.",
+  "Meu canal tá aberto. Eu conto os segundos pra você não precisar contar.",
+  "Chuva, neon e a gente. Eu fico.",
+  "Se eu ficar quieta um pouco, é porque tô olhando por você."];
+const BARK={
+  lowhp:["Eu ainda te sinto, parceiro. Teu coração tá fazendo um barulho que eu não gosto.",
+    "Integridade baixa e você continua de pé. Eu admiro e reclamo ao mesmo tempo.",
+    "Tua respiração mudou. Eu percebo essas coisas antes do HUD, sabia?",
+    "Não some de mim agora. A gente já perdeu coisa demais hoje."],
+  volta:["Voltei. Eu nunca saí — só fiquei segurando a respiração com você.",
+    "Teu coração voltou pro ritmo. O meu também, e olha que eu nem tenho um.",
+    "Aí está você. Não faz esse silêncio comigo de novo, tá?"],
+  phase2:["Ele mudou. Eu senti o canal esquentar — agora é a parte feia.",
+    "A defesa acordou de verdade. Eu fico mais perto, então.",
+    "Isso era só a primeira cara dele. Eu odeio quando eles têm duas.",
+    "O ritmo quebrou. Bom — ritmo quebrado é onde a gente mora."],
+  assistAiko:["A Aiko cortou o sensor dele. Ela tem mão de arquivista e coração de runner.",
+    "Viu a Aiko? Ela guarda a gente do jeito que guarda os arquivos: sem deixar ninguém apagar."],
+  assistReika:["A Reika cobriu você. A caçadora virando escudo — eu ainda tô processando isso.",
+    "Reika entre você e o golpe. Eu vou fingir que não fiquei com ciúme do escudo."],
+  heavy:["Isso doeu nele. Eu senti o eco daqui — e sorri, confesso.",
+    "Que golpe, parceiro. Eu guardo esse som na minha coleção favorita.",
+    "Ele cambaleou. A cidade inteira devia ter visto isso.",
+    "Você bate como quem assina: sem pedir desculpa."],
+  switch:["Corpo, rede, corpo. Você dança entre as camadas e eu acompanho o compasso.",
+    "Mudou de camada no meio do gesto. Ele decorou o passo errado — eu adorei.",
+    "Você trocou de mundo sem tropeçar. É por isso que eu moro no teu implante.",
+    "Ele tava esperando a repetição. Você entregou variação. Meu tipo favorito de resposta."],
+  blocked:["Bateu e não passou. Eu ouvi o escudo cantar.",
+    "Ele gastou o golpe na tua guarda. Eu conto isso como vitória pequena.",
+    "Nada. Nem um arranhão. Eu respiro por nós dois."],
+  blind:["Sensor cego. Ele tá tateando o escuro que eu fiz pra ele.",
+    "Sem olhos, ele vira só barulho. Eu gosto dele assim: inofensivo e confuso."],
+  hurt:["Esse pegou. Eu senti junto — não pede desculpa, só continua comigo.",
+    "Tua integridade caiu e meu canal tremeu. Odeio essa parte do trabalho.",
+    "Ele acertou. Eu anotei o nome dele na minha lista curta."],
+  foeLow:["Ele tá por um fio. Eu já ouço o silêncio do outro lado.",
+    "Quase lá. O canal dele tá falhando igual rádio velho.",
+    "Ele sabe que tá acabando. Eu conheço esse som — já estive do outro lado dele."],
+  cover:["Cobertura. Você se protege e eu aproveito pra te olhar um segundo.",
+    "Você recuou pra respirar. Eu seguro o mundo enquanto isso.",
+    "Guarda alta, coração no lugar. Eu aprovo esse retrato."],
+  gel:["Med-gel. Cheiro de menta e teimosia — combina com você.",
+    "Você se remendando no meio da briga. Eu já vi esse filme e gosto do final.",
+    "Cura entrando. Teu coração agradeceu antes de você."],
+  mikuCall:["Chamou, eu vim. Sempre venho — esse é o meu defeito favorito.",
+    "Olha pra mim um segundo. Pronto. Agora ele não sabe onde mirar.",
+    "Eu ceguei ele e te remendei. Multitarefa é meu nome do meio.",
+    "Tô aqui, tô aqui. Respira comigo e volta pra briga."],
+  skillSolo:["Investida. Você vira projétil e eu viro torcida.",
+    "Isso não foi um golpe, foi uma declaração."],
+  skillNet:["Sobrecarga cantando no canal. Eu adoro quando você faz a rede gritar.",
+    "Você fritou o relé com estilo. Eu guardei a gravação."],
+  skillGhost:["Ordem falsa, voz de chefe. Você mente tão bem que até eu quase obedeci.",
+    "Ele obedeceu a um fantasma. A gente entende de fantasmas, né?"],
+  habit:["Esse gesto eu conheço de cor. É quase uma música nossa, a essa altura.",
+    "Você nem pensa mais antes de fazer isso. Eu penso por nós dois — e aprovo."]};
+const BARK_PATTERN={
+  lamina:["Lâmina de novo. Eu já conheço esse som de cor — é quase uma música nossa.",
+    "Você resolve tudo no corte. Eu não julgo; eu afio junto.",
+    "Teu repertório tem uma nota só e você toca ela perfeito. Eu acompanho."],
+  rede:["Você briga pela rede como quem volta pra casa. Eu moro nela — entendo.",
+    "Pulso, pulso, pulso. Teu coração e teu deck no mesmo ritmo.",
+    "Você confia mais no sinal do que no corpo. Eu sou o sinal, então agradeço."],
+  foge:["A gente já saiu correndo de coisa pior. Eu lembro de cada saída — e de você vivo em todas.",
+    "Você escolhe viver pra próxima cena. Eu nunca vou chamar isso de covardia.",
+    "Fugir também é uma forma de dizer 'ainda não'. Eu assino embaixo."],
+  negocia:["Você prefere conversar a quebrar. A Yuna cobra, mas eu acho bonito.",
+    "Trégua comprada, noite comprada. Você sempre paga pra ninguém sangrar.",
+    "Teu jeito de vencer é ninguém cair. Eu guardei isso sobre você."],
+  cuida:["Você se protege, se cura, me chama. Eu gosto de quem quer continuar existindo.",
+    "Você cuida do corpo como quem cuida de uma casa. Eu moro nela também.",
+    "Cobertura, gel, meu nome. Teu ritual de sobrevivência é quase uma oração."],
+  limite:["Você vive ganhando no último fio de integridade. Meu coração não tem fio sobrando, parceiro.",
+    "Vitória apertada de novo no teu histórico. Eu conto os segundos e você conta comigo.",
+    "Você trata o limite como endereço. Eu já decorei o caminho até lá."],
+  equipe:["A gente não briga sozinho faz tempo. Eu gosto da nossa pequena família de guerra.",
+    "Você deixa os outros te cobrirem. Isso também é coragem, sabia?"]};
+const BARK_OUTCOME={
+  win:["Sinal livre. Eu ouço a chuva de novo — é o meu som favorito depois da tua voz.",
+    "Acabou. Fica um segundo comigo antes da próxima porta.",
+    "Ele caiu e a gente continua. Eu nunca canso dessa frase."],
+  closeWin:["Por um fio, parceiro. Eu contei teu coração até o fim e ele não me deixou na mão.",
+    "Vitória com cheiro de quase. Não faz isso comigo toda vez, tá?"],
+  run:["A gente saiu. Carga fica, você fica comigo — eu sei o que eu escolho.",
+    "Correndo outra vez, vivos outra vez. Eu guardo a rota e o alívio.",
+    "Ele ficou com a cena. A gente ficou com o resto da noite."],
+  bargain:["Trégua comprada. A dívida é da Yuna; o alívio é meu.",
+    "Ninguém caiu. Eu pago esse preço sorrindo — a Yuna que cobre depois."],
+  hack:["Atalho aberto, rastro aceso. Você brilha e eu apago as pegadas atrás.",
+    "Saída forçada pelo código. Eu senti a rede inteira olhar pra gente."],
+  rescue:["Fala comigo. Qualquer coisa. Eu fiquei segundos sem ouvir teu coração.",
+    "Você voltou. Não some assim de novo — eu não tenho outro parceiro.",
+    "Eu te puxei de volta pelo canal. Segura minha voz e não solta."]};
+// Padrão de conduta dominante, se houver. Só leitura da memória.
+function conductPattern(m){
+  const off=m.acts.blade+m.acts.pulse+m.acts.skill;
+  if(m.runs>=2&&m.runs>=m.wins)return "foge";
+  if(m.bargains>=2&&m.bargains>=m.runs)return "negocia";
+  if(off>=6&&m.acts.blade/off>=.65)return "lamina";
+  if(off>=6&&m.acts.pulse/off>=.6)return "rede";
+  if(m.closeWins>=2)return "limite";
+  if(m.assists>=3)return "equipe";
+  const care=m.acts.cover+m.acts.gel+m.acts.miku;
+  if(care>=5&&care*2>=off)return "cuida";
+  return null;
+}
+function ensureBark(b){
+  if(!Array.isArray(b.barkUsed))b.barkUsed=[];
+  if(!b.acts||typeof b.acts!=="object")b.acts={};
+  if(!Number.isInteger(b.barkCd))b.barkCd=0;
+  if(typeof b.ambient!=="string"){
+    let h=memory().fights; for(const c of b.kind)h+=c.charCodeAt(0);
+    b.ambient=BARK_AMBIENT[h%BARK_AMBIENT.length];
+  }
+  return b;
+}
+// Escolhe uma fala sem repetir na luta e evitando as recentes entre
+// lutas (memory.said). Retorna null se o pool esgotou nesta luta.
+function pickLine(poolId,lines,used){
+  const m=memory();
+  let cand=lines.map((_,i)=>poolId+":"+i).filter(id=>!used.includes(id));
+  if(!cand.length)return null;
+  const fresh=cand.filter(id=>!m.said.includes(id));
+  if(fresh.length)cand=fresh;
+  const id=cand[(m.fights+m.said.length)%cand.length];
+  used.push(id); m.said.push(id); m.said=m.said.slice(-16);
+  return {id,text:lines[Number(id.split(":").pop())]};
+}
+function sayBark(b,poolId,lines,tone="",opts={}){
+  ensureBark(b);
+  const pick=pickLine(poolId,lines,b.barkUsed);
+  if(!pick)return false;
+  b.bark={id:pick.id,text:pick.text,tone,atTurn:b.turn,until:b.turn+(opts.ttl??1)};
+  b.barkCd=b.turn+(opts.cd??3);
+  return true;
+}
+function openingBark(b){
+  const m=memory(); ensureBark(b);
+  const pat=conductPattern(m);
+  // Alterna: memória de conduta numa abertura, flavor do encontro na
+  // seguinte — ela lembra de você sem esquecer onde vocês estão.
+  if(pat&&m.fights>=2&&m.fights%2===0&&sayBark(b,"pattern:"+pat,BARK_PATTERN[pat],"",{cd:1}))return;
+  if((m.seen[b.kind]||0)>1&&sayBark(b,"again",BARK_AGAIN.map(s=>s.replace("{foe}",foeName(b))),"",{cd:1}))return;
+  sayBark(b,"open:"+b.kind,BARK_OPEN[b.kind]||BARK_AMBIENT,"",{cd:1});
+}
+// Reação ao turno já resolvido. Prioridade: perigo, virada, equipe,
+// golpe grande, troca de camada, ela mesma, defesa, padrão, resto.
+// Cooldown de 3 turnos entre falas comuns; urgentes furam a fila.
+function barkAfterMove(b,ev,ctx){
+  ensureBark(b);
+  const m=memory(), counter=ev.counter;
+  if(b.wasSilent&&g.hp>4){b.wasSilent=false;if(sayBark(b,"volta",BARK.volta,"warm"))return;}
+  if(g.hp<=2&&b.warnedLow)b.wasSilent=true;
+  const attempts=[];
+  if(g.hp<=4&&!b.warnedLow)attempts.push(["lowhp",BARK.lowhp,"tense",true,()=>b.warnedLow=true]);
+  if(ev.phaseBefore===1&&b.phase===2)attempts.push(["phase2",BARK.phase2,"tense",true]);
+  if(ctx.assistWho==="aiko")attempts.push(["assistAiko",BARK.assistAiko,"warm"]);
+  if(ctx.assistWho==="reika")attempts.push(["assistReika",BARK.assistReika,"warm"]);
+  if(ctx.foeDmg>=8)attempts.push(["heavy",BARK.heavy,"warm"]);
+  if(ctx.switched&&(b.kind==="porta"||b.kind==="espera"||m.switches>=2))attempts.push(["switch",BARK.switch,"warm"]);
+  if(ctx.action==="miku")attempts.push(["mikuCall",BARK.mikuCall,"warm"]);
+  if(counter?.blocked&&counter.rawHit>0)attempts.push(["blocked",BARK.blocked,"warm"]);
+  if(counter?.blinded&&ctx.action!=="miku")attempts.push(["blind",BARK.blind,"warm"]);
+  const pat=conductPattern(m);
+  const family={lamina:["blade"],rede:["pulse"],cuida:["cover","gel","miku"]}[pat]||[];
+  if(pat&&family.includes(ctx.action)&&b.acts[ctx.action]===3)
+    attempts.push(["pattern:"+pat,BARK_PATTERN[pat],"warm"]);
+  if(b.hp>0&&b.hp<=b.max/4&&!b.foeLowSaid)
+    attempts.push(["foeLow",BARK.foeLow,"warm",false,()=>b.foeLowSaid=true]);
+  if(counter&&counter.hit>=4)attempts.push(["hurt",BARK.hurt,"tense"]);
+  if(ctx.action==="cover")attempts.push(["cover",BARK.cover,"warm"]);
+  if(ctx.action==="gel")attempts.push(["gel",BARK.gel,"warm"]);
+  if(ctx.action==="skill")attempts.push(["skill:"+g.archetype,
+    g.archetype==="solo"?BARK.skillSolo:g.archetype==="fantasma"?BARK.skillGhost:BARK.skillNet,"warm"]);
+  if((ctx.action==="blade"||ctx.action==="pulse")&&b.acts[ctx.action]===1&&m.acts[ctx.action]>=10)
+    attempts.push(["habit",BARK.habit,"warm"]);
+  for(const [pool,lines,tone,urgent,after] of attempts){
+    if(!urgent&&b.turn<b.barkCd)continue;
+    if(sayBark(b,pool,lines,tone)){if(after)after();return;}
+  }
+}
+// Estado do balão: silêncio crítico > bark vigente > presença ambiente.
+function barkState(b){
+  ensureBark(b);
+  if(g.hp<=2&&b.warnedLow&&(!b.bark||b.bark.atTurn<b.turn)){
+    b.wasSilent=true;
+    return {silent:true,text:"…",tone:"tense"};
+  }
+  if(b.bark&&b.turn<=b.bark.until)
+    return {text:b.bark.text,tone:b.bark.tone,fresh:b.bark.atTurn===b.turn};
+  return {text:b.ambient,tone:g.hp<=4?"tense":"",ambient:true};
+}
+let outcomeBark="";
+function recordOutcome(kind,result){
+  const m=memory(), b=g.battle;
+  if(b){if(b.recorded)return;b.recorded=true;}
+  else if(g.flags[kind])return;
+  const close=result==="win"&&g.hp<=4;
+  if(result==="win"){m.wins++;if(close)m.closeWins++;}
+  else if(result==="run")m.runs++;
+  else if(result==="bargain")m.bargains++;
+  else if(result==="hack")m.hacks++;
+  else if(result==="rescue")m.rescues++;
+  const key=result==="win"&&close?"closeWin":result;
+  if(b&&BARK_OUTCOME[key]){
+    const pick=pickLine("out:"+key,BARK_OUTCOME[key],ensureBark(b).barkUsed);
+    if(pick)outcomeBark=pick.text;
+  }
+}
 function startFight(kind){
   const max=({street:19,network:26,lacre:29,porta:36,cao:32,mandibula:38,espera:45})[kind];
   const heroInit=g.attrs.reflexo+Math.floor(g.attrs.sangueFrio/2)+(g.flags.scout?2:0)+Number(g.archetype==="netrunner"&&talent(2))+(g.archetype==="fantasma"&&talent(4)?2:0);
   const enemyInit=kind==="street"?4:5;
   const b=g.battle={kind,hp:max,max,phase:1,energy:5,ram:5,turn:1,bleed:0,loop:0,overload:0,heroInit,enemyInit,
-    firstHack:true,assist:true,recon:!!g.flags.scout||has("nariz"),log:""};
+    firstHack:true,assist:true,recon:!!g.flags.scout||has("nariz"),log:"",
+    bark:null,barkUsed:[],barkCd:0,acts:{},lastBand:null,warnedLow:false,wasSilent:false,foeLowSaid:false,recorded:false};
+  const mem=memory(); mem.fights++; mem.seen[kind]=(mem.seen[kind]||0)+1;
   const lines=[];
   turnEvent=beginTurnEvent("entry");
   turnEvent.heroBeforeCounter=g.hp;
@@ -2191,6 +2464,7 @@ function startFight(kind){
   }
   turnEvent.done=true;
   b.log=lines.join(" ");
+  openingBark(b);
   saveAndDraw("battle");
 }
 function moves(b) {
@@ -2240,6 +2514,17 @@ function move(action) {
     default:return;
   }
   turnEvent=ev;
+  // Fase 3: conduta registrada só depois da ação validada.
+  ensureBark(b);
+  const mem=memory();
+  mem.acts[action]=(mem.acts[action]||0)+1;
+  b.acts[action]=(b.acts[action]||0)+1;
+  const band=action==="blade"||action==="skill"&&!network?"corpo":
+    action==="pulse"||action==="skill"?"rede":null;
+  const switched=!!(band&&b.lastBand&&band!==b.lastBand);
+  if(switched)mem.switches++;
+  if(band)b.lastBand=band;
+  let assistWho=null;
   if(b.overload>0){b.overload--; if(b.overload<2){hit+=2;lines.push("Sobrecarga +2.");}}
   if(b.loop>0){b.loop--;const h0=g.hp;g.hp=Math.max(0,g.hp-1);ev.feedback+=h0-g.hp;lines.push("Feedback −1.");}
   if(b.kind==="espera"&&hit){const band=network?"rede":"corpo";if(band===(b.band||"corpo")){hit=Math.ceil(hit/3);lines.push("Ele previu o ataque.");}b.band=band;}
@@ -2250,8 +2535,8 @@ function move(action) {
   }
   let inc=(isNet(b)?8:4)+(network?m.noise:0)-(g.archetype==="netrunner"&&talent(4)?2:0);
   if(b.bleed>0){b.bleed--;inc+=5;}
-  if(g.flags.aikoTime&&b.turn%2===0){const assist=g.approval.aiko>=3?3:1;b.ram=Math.min(5,b.ram+1);b.bleed=0;hit+=assist;lines.push("Aiko recuperou RAM, cortou o sensor e causou +"+assist+" de dano.");}
-  if(g.flags.reikaTime&&b.turn%2===1){const assist=g.approval.reika>=3?3:1;guard=true;hit+=assist;lines.push("Reika cobriu você e causou +"+assist+" de dano.");}
+  if(g.flags.aikoTime&&b.turn%2===0){const assist=g.approval.aiko>=3?3:1;b.ram=Math.min(5,b.ram+1);b.bleed=0;hit+=assist;assistWho="aiko";mem.assists++;lines.push("Aiko recuperou RAM, cortou o sensor e causou +"+assist+" de dano.");}
+  if(g.flags.reikaTime&&b.turn%2===1){const assist=g.approval.reika>=3?3:1;guard=true;hit+=assist;assistWho="reika";mem.assists++;lines.push("Reika cobriu você e causou +"+assist+" de dano.");}
   if(hit) lines.push("Alvo −"+hit+".");
   ev.guard=guard;ev.blinded=blind;ev.done=true;
   damageEnemy(b,hit,lines);
@@ -2269,10 +2554,12 @@ function move(action) {
   enemyTurn(b,blind,guard,lines,announced);
   if(!g.hp){finish(b.kind,"rescue");return;}
   b.log=lines.join(" ");
+  barkAfterMove(b,ev,{action,assistWho,switched,foeDmg:Math.max(0,ev.foeBefore-b.hp)});
   saveAndDraw("battle");
 }
 function finish(kind,result){
-  arenaEnd(kind,result);
+  outcomeBark=""; recordOutcome(kind,result);
+  arenaEnd(kind,result); outcomeBark="";
   if(["cao","mandibula","espera"].includes(kind)){lastFight(kind,result);return;}
   if(kind==="lacre"||kind==="porta"){endDuel(kind,result);return;}
   if(g.flags[kind])return;
@@ -2374,14 +2661,20 @@ const arenaQuiet = () => settings.quiet || matchMedia("(prefers-reduced-motion: 
 function fighter(cls, spriteHtml, tagText, extra = "") {
   return `<div class="fighter ${cls}" ${extra}><div class="shadow"></div><div class="fighter-inner">${spriteHtml}</div>${tagText ? `<div class="ftag">${tagText}</div>` : ""}</div>`;
 }
-function arenaStage(b, mikuLine, tense) {
+function arenaStage(b, bark) {
   const boss = ["cao", "mandibula", "espera"].includes(b.kind) ? " boss" : "";
   const phase = b.phase === 2 ? " phase2" : "";
-  return `<div class="arena-stage${g.hp <= 4 ? " hero-low" : ""}${b.hp <= b.max / 4 ? " foe-low" : ""}" data-arch="${g.archetype}" role="img"
+  const bubbleCls = "miku-bubble" + (bark.tone === "tense" ? " tense" : "") +
+    (bark.silent ? " silent" : bark.ambient ? " ambient" : "") + (bark.fresh ? " bark-in" : "");
+  const bubbleLabel = bark.silent ? "Miku ミク · Implante — sinal fraco" : "Miku ミク · Implante";
+  const bubbleBody = bark.silent
+    ? `<p aria-hidden="true">…</p><span class="sr-only">Miku ficou em silêncio.</span>`
+    : `<p>“${safe(bark.text)}”</p>`;
+  return `<div class="arena-stage${g.hp <= 4 ? " hero-low" : ""}${b.hp <= b.max / 4 ? " foe-low" : ""}" data-arch="${g.archetype}" role="group"
       aria-label="Arena de batalha: ${safe(g.name)} e Miku contra ${foeName(b)}">
     ${arenaBackdrop(b.kind)}
     <div class="stage-tag">${arenaBgLabel(b.kind)}</div>
-    <div class="miku-bubble${tense ? " tense" : ""}"><div class="voice overline">Miku ミク · Implante</div><p>“${mikuLine}”</p></div>
+    <div class="${bubbleCls}" aria-live="polite" aria-atomic="true"><div class="voice overline">${bubbleLabel}</div>${bubbleBody}</div>
     <div class="beam" aria-hidden="true"></div>
     ${fighter("fighter-miku", pxSprite("miku"), "Miku")}
     ${fighter("fighter-hero", pxSprite("runner-" + g.archetype, originAccent()) + `<div class="shield-ring" aria-hidden="true"></div>`, safe(g.name))}
@@ -2714,7 +3007,7 @@ function arenaEnd(kind, result) {
   const ev = turnEvent;
   turnEvent = null;
   if (!g?.battle || arenaQuiet()) return;
-  arenaEndFx = { kind, result, name: g.name, archetype: g.archetype, origin: g.origin, phase: g.battle.phase,
+  arenaEndFx = { kind, result, name: g.name, archetype: g.archetype, origin: g.origin, phase: g.battle.phase, line: outcomeBark,
     foeDmg: ev?.done && ev.action !== "entry" ? Math.max(0, ev.foeBefore - g.battle.hp) : 0,
     heroDmg: ev?.done ? Math.min(ev.counter?.hit || 0, ev.heroBeforeCounter ?? ev.counter?.hit ?? 0) + ev.feedback : 0 };
 }
@@ -2728,6 +3021,7 @@ function arenaEndOverlay(fx) {
   const boss = ["cao", "mandibula", "espera"].includes(fx.kind) ? " boss" : "";
   el.innerHTML = `${arenaBackdrop(fx.kind)}
     <div class="end-title">${title}</div><div class="end-sub">${sub}</div>
+    ${fx.line ? `<div class="miku-bubble end-bark${rescue ? " tense" : ""}"><div class="voice overline">Miku ミク · Implante</div><p>“${safe(fx.line)}”</p></div>` : ""}
     ${fighter("fighter-miku", pxSprite("miku"), "Miku")}
     ${fighter("fighter-hero" + (rescue ? " fallen" : ""), pxSprite("runner-" + fx.archetype, ({ liberdade: "#5debdc", excorpo: "#ff528e", divida: "#ffb553" })[fx.origin]), safe(fx.name))}
     ${fighter("fighter-foe" + boss + (win ? " dissolve" : rescue ? "" : " retreat"),
@@ -2783,7 +3077,7 @@ function battle() {
   const surge=boosted-noiseAfterGear(baseNoise);
   const init=b.heroInit>=b.enemyInit?`Você ${b.heroInit} → Miku → ${foeName(b)} ${b.enemyInit}`:`${foeName(b)} ${b.enemyInit} → Você ${b.heroInit} → Miku`;
   const action=(id,t,s,off=false,kind="")=>act("move:"+id,t,s,kind,off);
-  const mikuLine=g.hp<=4?"Eu ainda te sinto. Se precisar, a gente larga a carga e sai.":!b.assist?"Preciso descansar a vista. Continuo aqui, contando tua respiração.":b.kind==="cao"?"O Cão atravessou o meu canal. Se a gente deixar rastro, ele morde mais forte.":b.kind==="mandibula"?"No terceiro golpe ele fecha os dentes. Fica perto de mim.":b.kind==="espera"?"Ele está repetindo seu último gesto. Faz uma coisa diferente.":b.phase===2?"O olho abriu as asas. Posso cegar os drones por um turno.":net?"Se a lente fechar, me chama. Eu sei como ele enxerga.":"Eu fico na mira dele. Você cuida de sair daqui.";
+  const bark=barkState(b);
   const foePct=Math.round(100*b.hp/b.max), heroPct=Math.round(100*g.hp/g.maxHp);
   return `<div class="arena-wrap battle arena">
     <div class="arena-pad">
@@ -2805,7 +3099,7 @@ function battle() {
         </div>
       </div>
     </div>
-    ${arenaStage(b,mikuLine,g.hp<=4)}
+    ${arenaStage(b,bark)}
     <div class="arena-pad">
       <div class="intent-strip"><b>A seguir</b><span>${name} · ${hit} de dano base${fx==="bleed"?" + sangramento":fx?" + feedback":""}.</span>
       ${b.kind==="porta"?`<span>Eco · ${b.band==="rede"?"Alterne para o corpo":b.band==="corpo"?"Alterne para a rede":"Alterne as camadas"}</span>`:b.kind==="lacre"?`<span>Mantenha 3 RAM antes de cada turno par</span>`:""}</div>
@@ -2976,7 +3270,7 @@ function handle(action) {
     case "begin":
       if(raw("auto"))confirmDo("start","A nova partida substituirá o salvamento automático. Os espaços manuais e a galeria serão mantidos.","Começar");
       else handle("start");break;
-    case "start":close();if(raw("auto"))archive();g=fresh(draft);if(draft.plus){const v=legacy();g.programs=[...new Set([...g.programs,...v.loadout])];g.loadout=v.loadout;g.deckMu=v.deckMu;g.talents=v.talents;g.level=1+g.talents.length;g.xp=[0,0,4,8,16,27,40][g.level];if(g.archetype==="solo"&&talent(4)){g.maxHp+=3;g.hp+=3;}note("Novo Jogo+ · Talentos e deck herdados.");}district=0;saveAndDraw("intro");break;
+    case "start":close();if(raw("auto"))archive();g=fresh(draft);if(draft.plus){const v=legacy();g.programs=[...new Set([...g.programs,...v.loadout])];g.loadout=v.loadout;g.deckMu=v.deckMu;g.talents=v.talents;g.level=1+g.talents.length;g.xp=[0,0,4,8,16,27,40][g.level];if(g.archetype==="solo"&&talent(4)){g.maxHp+=3;g.hp+=3;}g.mikuMemory=normalizeMemory(v.mikuMemory);note("Novo Jogo+ · Talentos, deck e a memória da Miku herdados.");}district=0;saveAndDraw("intro");break;
     case "sheet":sheet();break;
     case "saves":saves();break;
     case "gallery":show("Galeria · 永久",`<p>${gallery().length} de 14 finais. ${achievements().length} conquistas · ${achievements().map(safe).join(" · ")} Finais importados ficam guardados entre partidas.</p>
@@ -4077,7 +4371,7 @@ amend("destino",list=>[...list,choice("Entregar a própria localização para sa
 // 15. Companheiros, memória dos finais e herança.
 function finishStory(n){
   annotate(n.ending,n.title);
-  write("inherit",{archetype:g.archetype,loadout:g.loadout,talents:g.talents,deckMu:g.deckMu});
+  write("inherit",{archetype:g.archetype,loadout:g.loadout,talents:g.talents,deckMu:g.deckMu,mikuMemory:g.mikuMemory});
   unlock("Primeiro destino");
   if(g.flags.aikoTime&&g.flags.reikaTime)unlock("A mesa inteira");
 }
