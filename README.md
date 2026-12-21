@@ -13,6 +13,7 @@ Neo-São Paulo, 2087. Você é um runner contratado para invadir a rede da megac
 - Validação de código + polimento (2026-12-18): fontes Rajdhani/Share Tech Mono embutidas localmente (jogo offline literal, zero requisição externa), log de combate mostrando o dano assistido da Aiko/Reika, e bônus de crítico da Sora restrito ao teste do favor dela
 - Melhorias de batalha (2026-12-18, a partir de pesquisa de game feel): Fase 1 juice — evento de turno estruturado, controle 1×/2×/Pular, impacto curto com hierarquia; Fase 2 fundo em camadas por distrito — parallax leve, chuva e reflexo neon no confronto físico, chuva de dados e grade em perspectiva nos confrontos de rede, cada distrito com arte e cor próprias; Fase 3 falas da Miku com memória de conduta — barks com gatilho/cooldown/sem repetição, opinião em vez de instrução, silêncio como alarme, memória de como o jogador luta persistida no save
 - Saves em localStorage (autosave + 3 slots, export/import JSON)
+- Arena de batalha 2.5D (2026-12-20): avatares grandes animados dos 3 arquétipos e dos 7 inimigos, Miku holográfica com card de companion, barra de intenção do inimigo e botões grandes de toque; correção de flicker ao selecionar ação (palco preservado entre turnos, artes pré-carregadas) e UI enriquecida — playtest aprovado
 
 ## Histórico
 

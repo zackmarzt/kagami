@@ -47,6 +47,20 @@ import cgEspelhada from "./assets/rpg/cg-espelhada.webp";
 import cgFuga from "./assets/rpg/cg-fuga.webp";
 import cgFusao from "./assets/rpg/cg-fusao.webp";
 import cgAmanhecer from "./assets/rpg/cg-amanhecer.webp";
+// Avatares 2.5D da arena (2026-12-20, aprovados pelo Zack a partir do
+// mockup do anúncio da skill): corpo inteiro sobre fundo preto, fundidos
+// ao palco com mix-blend-mode:screen. 3 arquétipos, 7 inimigos, Miku.
+import avRunnerNetrunner from "./assets/rpg/av-runner-netrunner.webp";
+import avRunnerSolo from "./assets/rpg/av-runner-solo.webp";
+import avRunnerFantasma from "./assets/rpg/av-runner-fantasma.webp";
+import avFoeStreet from "./assets/rpg/av-foe-street.webp";
+import avFoeNetwork from "./assets/rpg/av-foe-network.webp";
+import avFoeLacre from "./assets/rpg/av-foe-lacre.webp";
+import avFoePorta from "./assets/rpg/av-foe-porta.webp";
+import avFoeCao from "./assets/rpg/av-foe-cao.webp";
+import avFoeMandibula from "./assets/rpg/av-foe-mandibula.webp";
+import avFoeEspera from "./assets/rpg/av-foe-espera.webp";
+import avMikuHolo from "./assets/rpg/av-miku-holo.webp";
 
 const ART: Record<string, string> = {
   chave: chaveRpg,
@@ -76,6 +90,17 @@ const ART: Record<string, string> = {
   "cg-fuga": cgFuga,
   "cg-fusao": cgFusao,
   "cg-amanhecer": cgAmanhecer,
+  "av-runner-netrunner": avRunnerNetrunner,
+  "av-runner-solo": avRunnerSolo,
+  "av-runner-fantasma": avRunnerFantasma,
+  "av-foe-street": avFoeStreet,
+  "av-foe-network": avFoeNetwork,
+  "av-foe-lacre": avFoeLacre,
+  "av-foe-porta": avFoePorta,
+  "av-foe-cao": avFoeCao,
+  "av-foe-mandibula": avFoeMandibula,
+  "av-foe-espera": avFoeEspera,
+  "av-miku-holo": avMikuHolo,
 };
 
 function parts(html: string): { css: string; body: string; scripts: string[] } {
