@@ -13,6 +13,11 @@
 //     illustration, miku) passaram a usar essas imagens no lugar dos
 //     SVG/gradientes, e o layout ocupa a tela inteira no celular.
 //
+// Glass Neon (21/12/2026): camada final de CSS no kagami.html.txt aplica
+// vidro translúcido com blur contido e borda neon em todas as telas
+// (batalha, HUD, menus, criação, história, escolhas, códex, saves e
+// caderno), mantendo tipografia editorial e legibilidade do texto longo.
+//
 // Adaptação ao runtime do Space: o <style>, o markup do <body> e os dois
 // <script> do arquivo são injetados na página do Space, na mesma ordem.
 // A versão 3.0 continua no Space para rollback (App-3.0.tsx.bak, story.ts,

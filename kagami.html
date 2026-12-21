@@ -1345,6 +1345,252 @@ body.quiet .layer-weather{opacity:.14!important}
   .arena-menu .cmd::before{font-size:.9rem}
 }
 
+/* ===== Glass Neon (2026-12-21) =====
+   Pedido do Zack, aprovado no protótipo de batalha e aplicado ao jogo
+   inteiro: vidro translúcido com blur contido, borda neon ciano/lilás,
+   brilho especular no topo e painéis flutuando sobre o neon da cidade.
+   A identidade editorial fica: Rajdhani, rótulos mono, rosa/mint/lilás,
+   scanlines e numeração das escolhas. Só apresentação — história,
+   sistemas, textos, artes e saves intactos.
+   Performance (celular do Zack): blur só nos painéis grandes e fixos
+   (topbar, história, Miku, placas, ritmo, modal); botões e cartões
+   repetidos usam vidro translúcido sem blur. Texto longo fica sobre
+   vidro bem mais opaco, nunca sobre arte sem véu. Modo quieto e
+   reduced-motion desligam o blur e reforçam o fundo. */
+:root{
+  --glass-a:rgba(34,38,84,.55); --glass-b:rgba(14,16,42,.44);
+  --glass-strong-a:rgba(18,20,48,.84); --glass-strong-b:rgba(10,12,32,.74);
+  --edge:rgba(126,231,255,.42); --edge-lilac:rgba(191,156,255,.45);
+  --spec:rgba(255,255,255,.30);
+  --glass-shadow:inset 0 1px 0 var(--spec),inset 0 -14px 28px rgba(93,235,220,.05),0 14px 34px rgba(0,0,0,.45);
+  --radius-glass:20px;
+}
+/* Ambiente neon atrás do vidro: brilhos estáticos da cidade + grade */
+body::before{background:
+  radial-gradient(560px 380px at 12% -6%,rgba(93,235,220,.20),transparent 65%),
+  radial-gradient(640px 440px at 96% 12%,rgba(255,82,142,.18),transparent 65%),
+  radial-gradient(760px 520px at 50% 112%,rgba(168,85,247,.20),transparent 68%),
+  repeating-linear-gradient(0deg,transparent 0 47px,rgba(140,125,220,.05) 47px 48px),
+  repeating-linear-gradient(90deg,transparent 0 47px,rgba(140,125,220,.05) 47px 48px),
+  var(--surface-0)}
+::-webkit-scrollbar-thumb{background:rgba(191,156,255,.45);border-radius:99px}
+
+/* Topbar e HUD flutuando em vidro */
+#topbar{background:linear-gradient(180deg,rgba(20,24,58,.66),rgba(9,11,30,.52));
+  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+  border-bottom:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--spec),0 10px 30px rgba(0,0,0,.4)}
+.hud{--hud-pad:.6rem;background:transparent;border-top:1px solid rgba(126,231,255,.22);
+  padding-block:.5rem}
+.hud .stat{clip-path:none;border-radius:14px;
+  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
+  border:1px solid var(--edge-lilac);
+  box-shadow:inset 0 1px 0 var(--spec),0 8px 20px rgba(0,0,0,.35)}
+.hud .stat.hp{border-color:rgba(93,235,220,.55)}
+.hud .stat.trace{border-color:rgba(255,82,142,.5)}
+.hud .stat.danger{border-color:rgba(255,42,77,.8);
+  box-shadow:inset 0 1px 0 var(--spec),inset 0 0 16px rgba(255,42,77,.25),0 8px 20px rgba(0,0,0,.35)}
+.hud .stat::after,.hud .stat i{bottom:.3rem;border-radius:99px}
+
+/* Painel de história: vidro reforçado pra leitura longa */
+.desk>.stack:first-child,#play>.stack{
+  background:linear-gradient(165deg,var(--glass-strong-a),var(--glass-strong-b));
+  -webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);
+  border:1px solid var(--edge-lilac);border-radius:var(--radius-glass);
+  padding:clamp(1rem,2.4vw,1.5rem);box-shadow:var(--glass-shadow)}
+.episode p,.desk p{color:#e2dcf5}
+
+/* Painéis e cartões */
+.box,details,.scene,.review,.grid article{
+  clip-path:none;border-radius:var(--radius-glass);
+  background:linear-gradient(165deg,var(--glass-a),var(--glass-b));
+  border:1px solid var(--edge-lilac);box-shadow:var(--glass-shadow)}
+.grid article{padding:1.1rem;border-top:1px solid var(--edge-lilac)}
+details{border-left:1px solid var(--edge-lilac)}
+.scene{border-top:1px solid var(--edge-lilac)}
+main>section{border-top:1px solid rgba(126,231,255,.22)}
+
+/* Botões, escolhas e comandos em vidro (sem blur: são muitos) */
+.btn,.cmd,.choice,label.selectable,#followup{
+  clip-path:none;border-radius:16px;
+  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
+  border:1px solid var(--edge-lilac);
+  box-shadow:inset 3px 0 0 rgba(191,156,255,.4),inset 0 1px 0 var(--spec),0 10px 26px rgba(0,0,0,.38)}
+.cmd{border-radius:18px}
+.btn{box-shadow:inset 0 1px 0 var(--spec),0 10px 26px rgba(0,0,0,.38)}
+.cmd.primary,.btn.primary{
+  background:linear-gradient(160deg,rgba(255,111,165,.94),rgba(255,42,109,.82));
+  border-color:rgba(255,211,228,.75);
+  box-shadow:inset 3px 0 0 rgba(255,255,255,.65),inset 0 1px 0 rgba(255,255,255,.55),
+    0 12px 30px rgba(255,42,109,.35)}
+.cmd.accent,.btn.accent{
+  background:linear-gradient(160deg,rgba(18,58,68,.72),rgba(10,36,46,.58));
+  border-color:rgba(93,235,220,.6);
+  box-shadow:inset 3px 0 0 var(--mint),inset 0 1px 0 var(--spec),0 10px 26px rgba(0,0,0,.38)}
+@media(hover:hover){
+  .btn:hover,.cmd:hover,.choice:hover,label.selectable:hover{
+    border-color:var(--edge);background:linear-gradient(160deg,rgba(46,52,104,.62),rgba(18,20,52,.5));
+    box-shadow:inset 3px 0 0 var(--pink),inset 0 1px 0 var(--spec),
+      0 14px 32px rgba(0,0,0,.45),0 0 18px rgba(93,235,220,.22)}
+  .btn.primary:hover,.cmd.primary:hover{border-color:#fff;
+    background:linear-gradient(160deg,rgba(255,130,175,.96),rgba(255,66,127,.88));
+    box-shadow:inset 3px 0 0 #fff,inset 0 1px 0 rgba(255,255,255,.6),0 14px 34px rgba(255,42,109,.45)}
+  .btn.accent:hover,.cmd.accent:hover{border-color:var(--mint);
+    background:linear-gradient(160deg,rgba(22,72,84,.78),rgba(12,44,56,.62));
+    box-shadow:inset 3px 0 0 var(--mint),inset 0 1px 0 var(--spec),0 0 18px rgba(93,235,220,.3)}
+}
+button:disabled{background:linear-gradient(160deg,rgba(22,24,52,.42),rgba(12,13,34,.36));
+  border-color:rgba(140,130,190,.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.choice[aria-pressed=true],label.selectable:has(:checked){
+  background:linear-gradient(160deg,rgba(74,24,64,.72),rgba(38,14,44,.6));
+  border-color:var(--pink);
+  box-shadow:inset 3px 0 0 var(--pink),inset 0 1px 0 var(--spec),0 0 20px rgba(255,42,109,.3)}
+.arena-menu .cmd::after{clip-path:none;border-radius:12px;
+  background:rgba(16,18,46,.62);box-shadow:inset 0 1px 0 var(--spec)}
+.arena-menu .cmd.primary::after{background:rgba(34,6,15,.3)}
+
+/* Miku no implante e quem fala: holograma de vidro */
+.quote{clip-path:none;border-radius:var(--radius-glass);
+  background:linear-gradient(160deg,rgba(52,34,102,.62),rgba(24,16,58,.52));
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  border:1px solid rgba(191,156,255,.6);border-left:1px solid rgba(191,156,255,.6);
+  box-shadow:inset 3px 0 0 var(--lilac),inset 0 1px 0 var(--spec),
+    0 0 26px rgba(168,85,247,.35),0 16px 38px rgba(0,0,0,.45)}
+.cast{clip-path:none;border-radius:var(--radius-glass);
+  background:linear-gradient(160deg,rgba(72,26,58,.58),rgba(34,14,40,.5));
+  border:1px solid rgba(255,82,142,.5);border-left:1px solid rgba(255,82,142,.5);
+  box-shadow:inset 3px 0 0 var(--pink),inset 0 1px 0 var(--spec),0 14px 34px rgba(0,0,0,.42)}
+
+/* Terminal, chips e medidores */
+.log{clip-path:none;border-radius:16px;
+  background:linear-gradient(160deg,rgba(13,43,51,.66),rgba(8,24,34,.55));
+  border:1px solid rgba(93,235,220,.45);border-left:1px solid rgba(93,235,220,.45);
+  box-shadow:inset 3px 0 0 var(--mint),inset 0 1px 0 var(--spec)}
+.battle .log,.arena .log{
+  background:linear-gradient(160deg,rgba(52,18,40,.68),rgba(30,10,28,.56));
+  border-color:rgba(255,82,142,.5);
+  box-shadow:inset 3px 0 0 var(--pink),inset 0 1px 0 var(--spec)}
+.chips span,.chip{clip-path:none;border-radius:999px;
+  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
+  border:1px solid var(--edge-lilac);border-left:1px solid var(--edge-lilac);
+  box-shadow:inset 0 1px 0 var(--spec)}
+.meter,.hpbar{clip-path:none;border-radius:999px}
+.meter i,.hpbar i{border-radius:999px}
+
+/* Artes e mapas com moldura de vidro neon */
+.visual,.map{clip-path:none;border-radius:var(--radius-glass);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--spec),0 16px 40px rgba(0,0,0,.5),0 0 22px rgba(93,235,220,.14)}
+.visual::after,.map::after{inset:9px;border-radius:14px;border-color:rgba(126,231,255,.3)}
+.visual .micro{clip-path:none;border-radius:999px;
+  background:rgba(10,14,36,.55);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);
+  box-shadow:inset 0 1px 0 var(--spec)}
+
+/* Formulários do criador */
+input[type=text],select{clip-path:none;border-radius:14px;
+  background:linear-gradient(160deg,rgba(16,18,44,.66),rgba(9,10,28,.58));
+  border:1px solid var(--edge-lilac);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+input[type=text]:focus,select:focus{border-color:var(--mint);
+  box-shadow:0 0 0 4px rgba(93,235,220,.18),0 0 18px rgba(93,235,220,.25)}
+
+/* Batalha: placas, intenção, cartão da Miku e ritmo em vidro */
+.plate{clip-path:none;border-radius:18px;
+  background:linear-gradient(165deg,rgba(36,40,88,.58),rgba(14,16,42,.46));
+  -webkit-backdrop-filter:blur(8px) saturate(155%);backdrop-filter:blur(8px) saturate(155%)}
+.plate::after{border-radius:inherit}
+.plate.hero{border-color:rgba(93,235,220,.6);
+  box-shadow:inset 0 1px 0 var(--spec),inset 0 2px 0 var(--mint),0 0 20px rgba(93,235,220,.2),0 12px 30px rgba(0,0,0,.42)}
+.plate.foe{border-color:rgba(255,82,142,.65);
+  box-shadow:inset 0 1px 0 var(--spec),inset 0 2px 0 var(--pink),0 0 20px rgba(255,82,142,.22),0 12px 30px rgba(0,0,0,.42)}
+.arena-vs>div{clip-path:none;border-radius:16px;
+  background:linear-gradient(160deg,rgba(52,24,58,.6),rgba(24,14,40,.5));
+  -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);
+  box-shadow:inset 0 1px 0 var(--spec),0 0 18px rgba(255,82,142,.3)}
+.miku-bubble{clip-path:none;border-radius:18px;
+  background:linear-gradient(160deg,rgba(52,34,102,.6),rgba(24,16,58,.5));
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  border:1px solid rgba(191,156,255,.65);border-left:1px solid rgba(191,156,255,.65);
+  box-shadow:inset 3px 0 0 var(--lilac),inset 0 1px 0 var(--spec),
+    0 0 24px rgba(168,85,247,.4),0 14px 34px rgba(0,0,0,.45)}
+.miku-bubble::before{border-radius:inherit}
+.miku-bubble.tense{border-color:rgba(255,82,142,.75);
+  box-shadow:inset 3px 0 0 var(--pink),inset 0 1px 0 var(--spec),
+    0 0 24px rgba(255,42,109,.45),0 14px 34px rgba(0,0,0,.45)}
+.miku-bubble.silent{background:linear-gradient(160deg,rgba(64,16,38,.72),rgba(36,8,24,.62))}
+.arena-stage .stage-tag,.fighter .ftag{clip-path:none;border-radius:999px;
+  background:rgba(10,14,36,.52);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);
+  box-shadow:inset 0 1px 0 var(--spec)}
+.fighter-foe .ftag{border-color:rgba(255,82,142,.6)}
+.fighter-miku .ftag{border-color:rgba(191,156,255,.7)}
+.intent-strip{clip-path:none;border-radius:16px;
+  background:linear-gradient(90deg,rgba(62,40,12,.62),rgba(40,26,10,.52) 55%,rgba(30,18,8,.5));
+  -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);
+  border:1px solid rgba(255,181,83,.65);border-left:1px solid rgba(255,181,83,.65);
+  box-shadow:inset 3px 0 0 var(--amber),inset 0 1px 0 var(--spec),0 0 18px rgba(255,181,83,.16)}
+.rhythm{clip-path:none;border-radius:18px;
+  background:linear-gradient(160deg,rgba(26,30,68,.62),rgba(12,14,38,.52));
+  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+  border:1px solid var(--edge-lilac);
+  box-shadow:inset 0 1px 0 var(--spec),0 0 22px rgba(168,85,247,.25),0 16px 38px rgba(0,0,0,.5)}
+.rhythm button{clip-path:none;border-radius:12px;
+  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
+  border:1px solid var(--edge-lilac);box-shadow:inset 0 1px 0 var(--spec)}
+.rhythm button[aria-pressed="true"]{background:linear-gradient(160deg,#8ff5e8,var(--mint));
+  border-color:rgba(217,255,249,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 16px rgba(93,235,220,.55)}
+.arena-splash .splash-box{clip-path:none;border-radius:22px;
+  background:linear-gradient(165deg,rgba(30,24,70,.62),rgba(14,12,40,.52));
+  -webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);
+  border:1px solid rgba(255,82,142,.65);border-block:1px solid rgba(255,82,142,.65);
+  box-shadow:inset 0 1px 0 var(--spec),0 0 34px rgba(255,42,109,.35),0 24px 60px rgba(0,0,0,.55)}
+
+/* Modal (saves, ficha, códex, opções), toast e avisos */
+dialog{clip-path:none;border-radius:22px;
+  background:linear-gradient(165deg,rgba(26,30,70,.78),rgba(12,14,38,.7));
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  border:1px solid var(--edge-lilac);
+  box-shadow:inset 0 1px 0 var(--spec),0 0 30px rgba(168,85,247,.28),0 30px 80px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(3,2,12,.66);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+dialog>.tools{background:linear-gradient(180deg,rgba(40,44,96,.66),rgba(20,22,56,.55));
+  border-bottom:1px solid rgba(255,82,142,.45);border-radius:22px 22px 0 0;
+  box-shadow:inset 0 1px 0 var(--spec)}
+#toast{clip-path:none;border-radius:999px;
+  background:linear-gradient(160deg,rgba(143,245,232,.94),rgba(93,235,220,.86));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 0 22px rgba(93,235,220,.45),0 14px 34px rgba(0,0,0,.45)}
+#storageWarning{clip-path:none;border-radius:16px;
+  background:linear-gradient(160deg,rgba(62,44,14,.66),rgba(36,26,10,.56));
+  border:1px solid rgba(255,181,83,.6);box-shadow:inset 0 1px 0 var(--spec)}
+
+/* Celular: painel de história sem apertar o texto */
+@media(max-width:720px){
+  .desk>.stack:first-child,#play>.stack{padding:1rem;border-radius:18px}
+  .quote,.cast{border-radius:18px}
+}
+
+/* Modo quieto / movimento reduzido: sem blur, fundo reforçado */
+body.quiet *,body.quiet *::before,body.quiet *::after{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.quiet .desk>.stack:first-child,body.quiet #play>.stack{
+  background:linear-gradient(165deg,rgba(18,20,48,.94),rgba(10,12,32,.92))}
+body.quiet #topbar,body.quiet .quote,body.quiet .miku-bubble,body.quiet dialog,
+body.quiet .plate,body.quiet .rhythm,body.quiet .intent-strip{
+  background:linear-gradient(165deg,rgba(24,26,60,.94),rgba(12,14,38,.92))}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .desk>.stack:first-child,#play>.stack{
+    background:linear-gradient(165deg,rgba(18,20,48,.94),rgba(10,12,32,.92))}
+  #topbar,.quote,.miku-bubble,dialog,.plate,.rhythm,.intent-strip{
+    background:linear-gradient(165deg,rgba(24,26,60,.94),rgba(12,14,38,.92))}
+}
+@media print{
+  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    clip-path:none!important;border-radius:0!important}
+  .desk>.stack:first-child,#play>.stack{padding:0;border:0}
+}
 </style>
 </head>
 <body id="inicio">
